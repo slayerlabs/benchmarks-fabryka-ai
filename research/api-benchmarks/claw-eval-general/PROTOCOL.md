@@ -5,14 +5,14 @@ Fabryka AI API. It follows `research/METHODOLOGY.md` and the harness at
 `claw-eval/claw-eval` @ `5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7` (v1.1.0).
 
 ## Subset
-- Split: `general` = 161 tasks (task directories prefixed `T` in the harness).
-- R2 runs on **136 tasks**: the 25 tasks using `web_real` / `web_real_injection`
-  (SERP) are skipped (no `SERP_DEV_KEY`, cost unknown). See `tasks_serp_25.txt`.
-- Of the 136: 61 mock-service-only tasks and 75 tasks requiring a sandbox
-  (Docker). Overlap note: 5 of the 25 SERP tasks also require a sandbox, so the
-  harness totals are 80 sandbox / 61 mock-only / 25 SERP out of 161.
-- Task id lists: `tasks_136.txt`, `tasks_mock_61.txt`, `tasks_sandbox_75.txt`,
-  `tasks_serp_25.txt`.
+- Split: `general` = 161 tasks = 101 EN + 60 ZH (task directories prefixed `T`).
+- R3 counts **83 EN tasks**: the 60 ZH tasks are out of scope for the EN card
+  and the 25 SERP tasks (`web_real` / `web_real_injection`) are skipped
+  (no `SERP_DEV_KEY`, cost unknown). See `tasks_serp_25.txt`.
+- Of the 83: 30 mock-service-only tasks and 53 tasks requiring a sandbox
+  (Docker).
+- Task id lists: `tasks_en_83.txt`, `tasks_en_mock_30.txt`,
+  `tasks_en_sandbox_53.txt`, `tasks_serp_25.txt`.
 - Primary metric: pass^3 (a task counts only if all 3 trials pass).
 - Secondary metric: mean task score (0-1).
 
@@ -44,9 +44,9 @@ Fabryka AI API. It follows `research/METHODOLOGY.md` and the harness at
   aborts the run.
 
 ## Standard errors
-- pass^3 is 0/1 per task -> SE = sqrt(p*(1-p)/n) with n = 136 (percent scale).
+- pass^3 is 0/1 per task -> SE = sqrt(p*(1-p)/n) with n = 83 (percent scale).
 - Mean task score: tasks are clusters (3 trials per task) -> cluster-robust SE
-  over the 136 task clusters.
+  over the 83 task clusters.
 - Every comparison reports SE and a verdict (tools/liczby.py thresholds).
 
 ## Infrastructure errors
@@ -73,7 +73,7 @@ Fabryka AI API. It follows `research/METHODOLOGY.md` and the harness at
 ## Deviations
 - SERP: 25 tasks use `web_real` / `web_real_injection` and are skipped.
 - Judge: Claude Sonnet 5.5 via Batches instead of gemini-3-flash.
-- Docker: required for 75 sandbox tasks; run on a VM, not the laptop.
+- Docker: required for 53 sandbox tasks; run on a VM, not the laptop.
 - No judge during trials (`--no-judge`); grading offline.
 - Results are not directly comparable to the LFM3 card (68.64 / 51.40) because
-  of the judge change and the 136-task subset.
+  of the judge change and the 83-task EN subset.

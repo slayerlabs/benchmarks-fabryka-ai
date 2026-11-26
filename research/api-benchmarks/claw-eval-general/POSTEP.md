@@ -47,6 +47,34 @@ Step-by-step record of preparation work for card #283 (research/claw-eval-genera
 - See RAPORT_CLAW_EVAL_R1.md.
 
 STATUS=GOTOWE
+
+## R3 - harness patches and offline grading (card #283)
+
+## Step R3-1 - Scope update to 83 EN tasks
+- Split `general` = 161 = 101 EN + 60 ZH; R3 counts 83 EN tasks
+  (30 mock + 53 sandbox), 25 SERP skipped.
+- Updated PROTOCOL.md and README.md (136 -> 83).
+
+## Step R3-2 - Problem 1 fix
+- Root cause: task graders call `judge.client` directly in their own retry loop;
+  with `--no-judge` (judge=None) this raised AttributeError and retried 30 times.
+- Fix: `AbstractGrader.__init_subclass__` swaps None for `NullJudge`;
+  `_grade_with_optional_params` does the same; added `NullJudge`.
+- Retry messages now print `type(exc).__module__` and `repr(exc)`.
+
+## Step R3-3 - Problem 2 verification
+- `_load_snapshot` confirmed complete (full snapshot + local grader files).
+- `RecordingJudge` gained a fake `client` so direct `judge.client` graders
+  produce batch requests; extract no longer reports grader errors.
+
+## Step R3-4 - podsumuj.py
+- Added script combining mock + sandbox trial scores into METHODOLOGY JSON
+  and jsonl.gz.
+
+## Step R3-5 - HARNESS_PATCHES.md
+- Recorded diff for harness changes outside this repo.
+
+STATUS=GOTOWE
 "
 ## R2 — preparation (card #283)
 

@@ -1,6 +1,6 @@
-﻿#!/usr/bin/env bash
-# Claw-Eval General, Bielik 11B v3.1: mock-service tasks only (61).
-# Sandbox tasks (75) run via run_vm.sh after the VM is attached.
+#!/usr/bin/env bash
+# Claw-Eval General, Bielik 11B v3.1: English mock-service tasks only (30).
+# Sandbox tasks (53, English) run via run_vm.sh after the VM is attached.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -17,14 +17,14 @@ if [[ -f "${FABRYKA_ENV_FILE:-D:/VPS/fabryka/bench/claw-eval/research/.env}" ]];
 fi
 
 # build a tasks dir containing only the mock-only subset
-RUN_TASKS="$HERE/.run_tasks_mock"
+RUN_TASKS="$CLAW_SRC/.run_tasks_en_mock"
 rm -rf "$RUN_TASKS"; mkdir -p "$RUN_TASKS"
-python3 - "$TASKS_SRC" "$HERE/tasks_mock_61.txt" "$RUN_TASKS" <<'PY'
+python - "$TASKS_SRC" "$HERE/tasks_en_mock_30.txt" "$RUN_TASKS" <<'PY'
 import os, pathlib, sys
 src, listfile, dst = sys.argv[1], sys.argv[2], sys.argv[3]
 names = [x.strip() for x in open(listfile) if x.strip()]
 for n in names:
-    os.symlink(pathlib.Path(src)/n, pathlib.Path(dst)/n)
+    import shutil; shutil.copytree(pathlib.Path(src)/n, pathlib.Path(dst)/n)
 PY
 
 cd "$CLAW_SRC"

@@ -69,6 +69,48 @@ def _load_dotenv():
             return
 
 
+class _RecordingResponse:
+    def __init__(self):
+        self.choices = [type("C", (), {"message": type("M", (), {"content": "{}"})()})()]
+
+
+class _RecordingCompletions:
+    def __init__(self, judge):
+        self.judge = judge
+    def create(self, *args, **kwargs):
+        messages = kwargs.get("messages", []) or []
+        content = ""
+        for m in messages:
+            if isinstance(m, dict):
+                c = m.get("content", "")
+                if isinstance(c, str):
+                    content += c + "\n"
+        cid = self.judge._custom_id("complete")
+        req = {
+            "custom_id": cid,
+            "params": {
+                "model": kwargs.get("model", self.judge.model_id),
+                "max_tokens": kwargs.get("max_tokens", 8192),
+                "temperature": kwargs.get("temperature", 0.0),
+                "system": "",
+                "messages": [{"role": "user", "content": content}],
+            },
+        }
+        self.judge.requests.append({"custom_id": cid, "request": req, "method": "complete"})
+        self.judge._call_log.append({"method": "complete", "rubric_preview": content[:300], "score": 0.5, "reasoning": "recorded"})
+        return _RecordingResponse()
+
+
+class _RecordingChat:
+    def __init__(self, judge):
+        self.completions = _RecordingCompletions(judge)
+
+
+class _RecordingClient:
+    def __init__(self, judge):
+        self.chat = _RecordingChat(judge)
+
+
 class RecordingJudge:
     def __init__(self, model_id, task_id, trace_stem, trial_index):
         self.model_id = model_id
@@ -78,6 +120,7 @@ class RecordingJudge:
         self.requests = []
         self._call_log = []
         self._counter = 0
+        self.client = _RecordingClient(self)
 
     def reset_call_log(self):
         self._call_log.clear()
@@ -178,6 +221,23 @@ class RecordingJudge:
         return self._record("evaluate_visual", _VISUAL_SYSTEM_PROMPT, content_parts)
 
 
+
+def _load_snapshot(trace_path, task, task_dir):
+    """Full env snapshot saved by the patched harness + local grader files (as cli.py does)."""
+    import base64 as _b64
+    snap = None
+    f = Path(trace_path).parent / f"{Path(trace_path).stem}_snapshot" / "env_snapshot_full.json"
+    if f.exists():
+        snap = json.loads(f.read_text(encoding="utf-8"))
+    local = getattr(task, "local_grader_files", None) or []
+    if local:
+        snap = snap or {}
+        for rel in local:
+            lp = Path(task_dir) / rel
+            snap[f"local_file:{rel}"] = ({"encoding": "base64", "content": _b64.b64encode(lp.read_bytes()).decode()}
+                                         if lp.exists() else {"error": f"not found: {lp}"})
+    return snap
+
 def extract(trace_dir, tasks_dir, model_id, out_path):
     trace_dir = Path(trace_dir)
     tasks_dir = Path(tasks_dir)
@@ -204,7 +264,7 @@ def extract(trace_dir, tasks_dir, model_id, out_path):
             scores, judge_calls = _grade_with_optional_params(
                 grader, messages, dispatches, task,
                 audit_data=audit_data, judge=judge, media_events=media_events,
-                env_snapshot=None,
+                env_snapshot=_load_snapshot(trace_path, task, task_dir),
             )
         except Exception as e:
             print(f"[extract] {trace_path.name}: grader error: {e}")
