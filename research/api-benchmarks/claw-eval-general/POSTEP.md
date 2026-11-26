@@ -1,4 +1,4 @@
-# Progress log — Claw-Eval General (EN)
+﻿# Progress log — Claw-Eval General (EN)
 
 Step-by-step record of preparation work for card #283 (research/claw-eval-general).
 
@@ -48,3 +48,52 @@ Step-by-step record of preparation work for card #283 (research/claw-eval-genera
 
 STATUS=GOTOWE
 "
+## R2 — preparation (card #283)
+
+## Step R2-1 — Architecture with keys on the laptop
+- Agent loop, mock services and judging stay on the laptop; only Docker sandbox
+  containers run on the VM via `DOCKER_HOST=ssh://root@<vm>`.
+- Sandbox container runs only the sandbox HTTP server and does not call mock
+  services or any model API, so no Fabryka/Anthropic keys need to be on the VM.
+- `ContainerHandle.sandbox_url` is currently hardcoded to `http://localhost:<port>`;
+  on a VM the agent must reach the VM, so either set the sandbox host from the VM
+  address or tunnel the ports. No keys required on the VM either way.
+- Verdict: feasible without keys on the VM. If a tunnel is used, only ports are
+  forwarded, never secrets.
+
+## Step R2-2 — Offline judge via Batches
+- Harness supports re-grading saved traces (`claw-eval grade`), but not skipping
+  grading during a run; added a `--no-grade` flag (patch in `_claw_src`) and
+  `grade_batches.py`.
+- `grade_batches.py` re-runs each grader with a `RecordingJudge` that emits one
+  Anthropic Message Batches request per `judge.evaluate*` call, using the same
+  system prompt, user content and parameters as `graders/llm_judge.py`; maps
+  results back per `custom_id`; verifies the returned model id; cost gate at
+  2.5 USD. Dry run: 2 traces -> 6 requests, est. $0.011.
+
+## Step R2-3 — Task list (136)
+- 161 general tasks; 25 SERP (`web_real`/`web_real_injection`); 80 require a
+  sandbox (5 of which are also SERP); 61 mock-service-only.
+- After removing SERP: 136 tasks = 75 sandbox + 61 mock-only. Lists written to
+  `tasks_136.txt`, `tasks_mock_61.txt`, `tasks_sandbox_75.txt`,
+  `tasks_serp_25.txt`.
+
+## Step R2-4 — Run scripts
+- `run.sh` (mock tasks, 61) and `run_vm.sh` (sandbox tasks, 75), LF endings,
+  nohup-friendly, write `STATUS`. Concurrency: 8 mock / 4 sandbox. 3 trials,
+  greedy, `--no-judge`.
+
+## Step R2-5 — Metrics
+- pass^3 primary, mean secondary; SE pass^3 = sqrt(p(1-p)/136) (percent scale);
+  mean uses cluster-robust SE over 136 task clusters. Slayer 1B = null (not
+  served, 161/161 over 4096) documented in README.
+
+## Step R2-6 — Dry run
+- 2 mock tasks x 1 trial with Bielik (Fabryka API): T106 (7376 tokens, 13.7s),
+  T108 (3931 tokens, 10.5s). Traces saved under `_claw_runs/dryrun_traces/`.
+- Judge requests assembled without sending: 6 requests, est. $0.011 (cap 2.5 USD).
+
+## Step R2-7 — PROTOCOL.md and README.md
+- Updated with Claude judge deviation, 136-task subset, non-comparability note.
+
+STATUS=GOTOWE
