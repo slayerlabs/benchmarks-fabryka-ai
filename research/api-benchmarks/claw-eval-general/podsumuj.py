@@ -10,10 +10,17 @@ import gzip
 import json
 import math
 import os
+import subprocess
 import sys
 from collections import defaultdict, OrderedDict
 from datetime import date
 from pathlib import Path
+
+# The harness opens task.yaml without an explicit encoding. On Windows the
+# default code page (cp1250/cp1252) cannot decode some task files (e.g. T140),
+# so re-run the script in Python UTF-8 mode.
+if __name__ == "__main__" and not sys.flags.utf8_mode:
+    sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
 
 HERE = Path(__file__).resolve().parent
 CLAW_SRC = Path(os.environ.get("CLAW_SRC", r"D:/VPS/fabryka/bench/_claw_src"))
@@ -40,10 +47,22 @@ def parse_judge_content(entry):
     return text
 
 
-def build_queues(trace_dir, judge_results_path):
+def norm_path(p):
+    return os.path.normcase(os.path.abspath(str(p)))
+
+
+def build_queues(trace_dir, judge_results_path, mapping_paths=()):
+    """Judge answers per trace file, in the order the grader asks for them.
+
+    The mapping written by ``grade_batches.extract`` lives next to the request
+    file (``<out>.mapping.json``), usually outside the trace directory, so it
+    can be passed explicitly; mappings inside the trace directory are found too.
+    Keys are normalised trace paths; values keep the mapping's insertion order,
+    which is the order of the judge calls during extraction.
+    """
     queues = defaultdict(list)
     if not judge_results_path or not Path(judge_results_path).exists():
-        return queues
+        return queues, 0
     entries = {}
     with open(judge_results_path, encoding="utf-8") as f:
         for line in f:
@@ -52,19 +71,22 @@ def build_queues(trace_dir, judge_results_path):
                 continue
             e = json.loads(line)
             entries[e["custom_id"]] = e
-    for mapping_path in Path(trace_dir).rglob("*.mapping.json"):
-        try:
-            mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
-        except Exception:
-            continue
+    paths = [Path(p) for p in mapping_paths if p]
+    paths += [p for p in Path(trace_dir).rglob("*.mapping.json") if p not in paths]
+    trace_dir_n = norm_path(trace_dir)
+    matched = 0
+    for mapping_path in paths:
+        mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
         for cid, info in mapping.items():
-            entry = entries.get(cid)
-            if not entry:
+            tp = norm_path(info.get("trace_path", ""))
+            if not tp.startswith(trace_dir_n + os.sep):
                 continue
-            text = parse_judge_content(entry)
-            key = (info.get("trace_path"), info.get("trial_index"))
-            queues[key].append(text)
-    return queues
+            entry = entries.get(cid)
+            if entry is None:
+                raise SystemExit(f"judge result missing for {cid} ({mapping_path})")
+            queues[tp].append(parse_judge_content(entry))
+            matched += 1
+    return queues, matched
 
 
 class BatchJudge:
@@ -184,6 +206,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mock-dir", default=None)
     ap.add_argument("--sandbox-dir", default=None)
+    ap.add_argument("--mock-mapping", default=None,
+                    help="<requests>.mapping.json from grade_batches extract for the mock run")
+    ap.add_argument("--sandbox-mapping", default=None,
+                    help="<requests>.mapping.json from grade_batches extract for the sandbox run")
+    ap.add_argument("--allow-skips", action="store_true",
+                    help="write results even if some tasks/trials could not be graded")
     ap.add_argument("--tasks-dir", default=str(CLAW_SRC / "tasks"))
     ap.add_argument("--out", default=str(HERE / "results" / "bielik-11b-v3.1.json"))
     ap.add_argument("--out-jsonl", default=str(HERE / "results" / "bielik-11b-v3.1.jsonl.gz"))
@@ -193,54 +221,45 @@ def main():
     all_trial_rows = []
     task_scores = OrderedDict()
 
-    for trace_dir in [args.mock_dir, args.sandbox_dir]:
+    problems = []  # (task_id, trace or None, reason) for anything not graded as expected
+    judge_stats = {}
+
+    runs = [(args.mock_dir, args.mock_mapping), (args.sandbox_dir, args.sandbox_mapping)]
+    for trace_dir, mapping_path in runs:
         if not trace_dir:
             continue
         trace_dir = Path(trace_dir)
         if not trace_dir.exists():
-            continue
-        is_sandbox = (trace_dir == Path(args.sandbox_dir)) if args.sandbox_dir else False
+            raise SystemExit(f"trace dir not found: {trace_dir}")
         judge_results_path = trace_dir / "judge_results.jsonl"
-        queues = build_queues(trace_dir, judge_results_path)
+        has_judge = judge_results_path.exists()
+        queues, matched = build_queues(trace_dir, judge_results_path,
+                                       [mapping_path] if mapping_path else [])
+        if has_judge and matched == 0:
+            raise SystemExit(
+                f"{judge_results_path} exists but no judge result maps to traces in {trace_dir}; "
+                "pass the extract mapping with --mock-mapping/--sandbox-mapping")
+        consumed = 0
         files = collect_trace_files(trace_dir)
         groups = group_by_task(files)
         for task_id, traces in groups.items():
             task_dir = find_task_dir(tasks_dir, task_id)
             try:
                 task = TaskDefinition.from_yaml(task_dir / "task.yaml")
-            except Exception:
-                continue
-            try:
                 grader = get_grader(task_id, tasks_dir=tasks_dir, task_dir=task_dir)
-            except Exception:
+            except Exception as e:
+                problems.append((task_id, None, f"task load: {type(e).__name__}: {e}"))
                 continue
             trial_scores = []
             for idx, trace_path in enumerate(traces):
                 try:
                     start, messages, dispatches, media_events, end, audit_data = load_trace(trace_path)
-                except Exception:
+                    env_snapshot = grade_batches._load_snapshot(trace_path, task, task_dir)
+                except Exception as e:
+                    problems.append((task_id, trace_path.name, f"trace load: {type(e).__name__}: {e}"))
                     continue
-                env_snapshot = None
-                if is_sandbox:
-                    try:
-                        env_snapshot = grade_batches._load_snapshot(trace_path, task, task_dir)
-                    except Exception:
-                        env_snapshot = None
-                else:
-                    try:
-                        env_snapshot = grade_batches._load_snapshot(trace_path, task, task_dir)
-                    except Exception:
-                        env_snapshot = None
-                key = (str(trace_path), idx)
-                queue = queues.get((str(trace_path), idx), [])
-                # fallback: queues keyed by trial_index only
-                if not queue:
-                    # find any queue whose trace_path matches
-                    for k, v in queues.items():
-                        if k[0] == str(trace_path):
-                            queue = v
-                            break
-                if judge_results_path.exists():
+                queue = queues.get(norm_path(trace_path), [])
+                if has_judge:
                     judge = BatchJudge(queue)
                 else:
                     from claw_eval.graders.llm_judge import NullJudge
@@ -251,13 +270,28 @@ def main():
                         audit_data=audit_data, judge=judge, media_events=media_events,
                         env_snapshot=env_snapshot,
                     )
-                except Exception:
+                except Exception as e:
+                    problems.append((task_id, trace_path.name, f"grading: {type(e).__name__}: {e}"))
                     continue
+                if has_judge:
+                    consumed += judge.pos
+                    if judge.pos != len(queue):
+                        problems.append((task_id, trace_path.name,
+                                         f"judge calls {judge.pos} != judge results {len(queue)}"))
                 ts = compute_task_score(scores)
                 trial_scores.append(ts)
                 all_trial_rows.append({"task_id": task_id, "trial": idx, "score": ts})
+            if len(trial_scores) != 3:
+                problems.append((task_id, None, f"{len(trial_scores)} graded trials (expected 3)"))
             if trial_scores:
                 task_scores[task_id] = trial_scores
+        judge_stats[str(trace_dir)] = {"judge_results_matched": matched, "judge_results_used": consumed}
+
+    for tid, tr, reason in problems:
+        print(f"[problem] {tid} {tr or ''}: {reason}", file=sys.stderr)
+    print(f"[judge] {json.dumps(judge_stats)}", file=sys.stderr)
+    if problems and not args.allow_skips:
+        raise SystemExit(f"{len(problems)} problem(s); fix them or rerun with --allow-skips")
 
     # Aggregate
     n_tasks = len(task_scores)
@@ -305,7 +339,11 @@ def main():
             "mean_task_score_stderr": se_mean,
             "pass3_count": pass3_count,
         },
-        "deviations": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 25 SERP skipped.",
+        "deviations": (
+            f"{n_tasks} of 83 planned EN tasks graded (30 mock + 53 sandbox); "
+            "60 ZH and 25 SERP tasks skipped."
+            + (f" {len(problems)} grading problem(s), see stderr." if problems else "")
+        ),
     }
 
     out_path = Path(args.out)
