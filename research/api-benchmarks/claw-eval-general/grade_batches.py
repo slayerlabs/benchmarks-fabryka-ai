@@ -91,7 +91,6 @@ class _RecordingCompletions:
             "params": {
                 "model": kwargs.get("model", self.judge.model_id),
                 "max_tokens": kwargs.get("max_tokens", 8192),
-                "temperature": kwargs.get("temperature", 0.0),
                 "system": "",
                 "messages": [{"role": "user", "content": content}],
             },
@@ -159,7 +158,6 @@ class RecordingJudge:
             "params": {
                 "model": self.model_id,
                 "max_tokens": 8192,
-                "temperature": 0.0,
                 "system": system_prompt,
                 "messages": [{"role": "user", "content": content}],
             },
@@ -352,7 +350,9 @@ def submit(trace_dir, out_path):
             cid = entry.custom_id
             result = entry.result
             if result.type != "succeeded":
-                failed.append((cid, result.type))
+                err = getattr(result, "error", None)
+                inner = getattr(err, "error", err)
+                failed.append((cid, result.type, getattr(inner, "type", None), str(getattr(inner, "message", ""))[:300]))
                 continue
             msg = result.message
             returned_model = getattr(msg, "model", None)
@@ -381,7 +381,16 @@ def submit(trace_dir, out_path):
     usd = total_in * (INPUT_USD_PER_MTOK / 1e6) + total_out * (OUTPUT_USD_PER_MTOK / 1e6)
     print(f"[submit] actual cost ${usd:.4f}")
     if failed:
-        print(f"[submit] failed_ids={failed[:20]}")
+        errors_path = Path(trace_dir) / "judge_errors.jsonl"
+        with open(errors_path, "w", encoding="utf-8") as ef:
+            for cid, rtype, etype, emsg in failed:
+                ef.write(json.dumps({"custom_id": cid, "result": rtype, "error_type": etype, "message": emsg}, ensure_ascii=False) + "\n")
+        reasons = {}
+        for _, rtype, etype, emsg in failed:
+            reasons[(rtype, etype, emsg)] = reasons.get((rtype, etype, emsg), 0) + 1
+        for (rtype, etype, emsg), n in sorted(reasons.items(), key=lambda kv: -kv[1])[:5]:
+            print(f"[submit] {n} x {rtype} {etype}: {emsg}")
+        print(f"[submit] errors written to {errors_path}")
 
 
 def main():
