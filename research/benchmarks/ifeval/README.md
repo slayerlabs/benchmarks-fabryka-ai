@@ -26,9 +26,12 @@ answer in JSON"), checked by rules, without a judge model.
 | Bielik 11B v3.1 (`bielik-11b-v3.1-vllm-t0.3`) | vLLM 0.11.0 on RTX PRO 5000, template defaults, temperature 0.3, top_p 1.0 | 60.26 | 2.10 | 541 | 2026-11-28 |
 | LFM3-1.7B (`lfm3-1.7b`) | vLLM 0.34.0, bf16, card settings, reasoning on | 94.64 | 0.97 | 541 | 2026-11-19 |
 
-The main row for Bielik is the API run. The vLLM rows test the hidden prompt and Bielik's own sampling, and the
-LFM3-1.7B row checks our setup against the LFM3-1.7B card (see Deviations, "Main metric"). Rows with a different
-setup are not interchangeable: compare Bielik with Bielik only through the paired differences below.
+The main row for Bielik is the API run. That is deliberate, although IFBench, IFStruct and Multi-IF now take
+Bielik's own sampling as the main row: on our vLLM own sampling moves Bielik's IFEval score by −0.37 ± 1.33 points
+(Deviations, "Bielik's own sampling"), so the API run with the LFM3-1.7B card's sampling stays. The vLLM rows test
+the hidden prompt and Bielik's own sampling, and the LFM3-1.7B row checks our setup against the LFM3-1.7B card (see
+Deviations, "Main metric"). Rows with a different setup are not interchangeable: compare Bielik with Bielik only
+through the paired differences below.
 
 IFEval also has a central-run task, [T36 (`research/studies/2026-10-lm-eval-benchmarks/benchmarks/ifeval/`)](../../studies/2026-10-lm-eval-benchmarks/benchmarks/ifeval/README.md), on
 the same dataset revision. T36 runs Slayer in float32 with batch 1 through `common/ewaluuj.py`; this directory

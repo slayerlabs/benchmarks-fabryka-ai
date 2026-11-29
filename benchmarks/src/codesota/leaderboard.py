@@ -347,8 +347,9 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         files={"lfm3": "lfm3-1.7b"},
         note="the values are prompt-level strict accuracy. The card does not name its metric and probably does not "
         "report strict: LFM3 scores 94.64 strict and 96.49 prompt-level loose, against the card's 96.66 (README, "
-        "Deviations). Bielik's value is the API run; with its template defaults on our vLLM it scores 60.63, "
-        "5.36 ± 1.86 points higher, and 60.26 with its own sampling (temperature 0.3)",
+        "Deviations). Bielik's value is the API run, deliberately: with its template defaults on our vLLM it scores "
+        "60.63, 5.36 ± 1.86 points higher, and 60.26 with its own sampling (temperature 0.3), 0.37 ± 1.33 points "
+        "below 60.63, so its own sampling does not change the comparison",
     ),
     ApiBenchmark(
         "ifbench",
@@ -359,8 +360,9 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         {"slayer": "slayer1b-60000", "bielik": "bielik-11b-v3.1-vllm-t0.3", "lfm3": "lfm3-1.7b"},
         {"slayer": STEP_60K, "bielik": OWN_SAMPLING, "lfm3": LFM3_CARD},
         73.03,
-        note="the values are prompt-level strict accuracy; the card reports prompt-level loose, on which LFM3 "
-        "scores 76.00. " + CARD_SAMPLING_NOTE.format(value="18.33"),
+        note="the values are prompt-level strict accuracy, so LFM3's 72.3 is not a reproduction check of the card's "
+        "73.03: the card reports prompt-level loose, on which LFM3 scores 76.00 against the card's 73.03. "
+        + CARD_SAMPLING_NOTE.format(value="18.33"),
     ),
     ApiBenchmark(
         "ifstruct",

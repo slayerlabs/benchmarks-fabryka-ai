@@ -10,7 +10,7 @@ Each benchmark has its own protocol, harness and settings, written down in its d
 
 Source: [`research/benchmarks/ifeval/`](../../research/benchmarks/ifeval/README.md) (merged). LFM3-1.7B card: 96.66.
 
-**Note:** the values are prompt-level strict accuracy. The card does not name its metric and probably does not report strict: LFM3 scores 94.64 strict and 96.49 prompt-level loose, against the card's 96.66 (README, Deviations). Bielik's value is the API run; with its template defaults on our vLLM it scores 60.63, 5.36 ± 1.86 points higher, and 60.26 with its own sampling (temperature 0.3).
+**Note:** the values are prompt-level strict accuracy. The card does not name its metric and probably does not report strict: LFM3 scores 94.64 strict and 96.49 prompt-level loose, against the card's 96.66 (README, Deviations). Bielik's value is the API run, deliberately: with its template defaults on our vLLM it scores 60.63, 5.36 ± 1.86 points higher, and 60.26 with its own sampling (temperature 0.3), 0.37 ± 1.33 points below 60.63, so its own sampling does not change the comparison.
 
 | model | how it ran | value | n |
 |---|---|---:|---:|
@@ -22,7 +22,7 @@ Source: [`research/benchmarks/ifeval/`](../../research/benchmarks/ifeval/README.
 
 Source: [`research/benchmarks/ifbench/`](../../research/benchmarks/ifbench/README.md) (merged). LFM3-1.7B card: 73.03.
 
-**Note:** the values are prompt-level strict accuracy; the card reports prompt-level loose, on which LFM3 scores 76.00. Bielik's value uses its own sampling (temperature 0.3, generation_config.json); with the LFM3-1.7B card's sampling (temperature 0.6) it scores 18.33, within noise (README).
+**Note:** the values are prompt-level strict accuracy, so LFM3's 72.3 is not a reproduction check of the card's 73.03: the card reports prompt-level loose, on which LFM3 scores 76.00 against the card's 73.03. Bielik's value uses its own sampling (temperature 0.3, generation_config.json); with the LFM3-1.7B card's sampling (temperature 0.6) it scores 18.33, within noise (README).
 
 | model | how it ran | value | n |
 |---|---|---:|---:|
