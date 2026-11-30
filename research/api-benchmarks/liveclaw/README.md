@@ -16,12 +16,10 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 
 | model | Avg@3 | stderr | n | date | status |
 |---|---:|---:|---:|---|---|
-| Bielik 11B v3.1 (`bielik-11b-v3.1`) | 3.51 | 1.02 | 134 | 2026-11-30 | pending_judge |
+| Bielik 11B v3.1 (`bielik-11b-v3.1`) | 4.02 | 1.04 | 134 | 2026-11-30 | final |
 | Slayer 1B | null |  | 0 | 2026-11-30 | not run |
 
-> `pending_judge`: scores are computed from Harbor/verifier rewards before applying
-> the LLM-judge pass for the 21 LLM-judge tasks. After judge results are applied,
-> numbers will be replaced by `podsumuj_liveclaw.py`.
+> Final: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
 
 ## Slayer 1B
 

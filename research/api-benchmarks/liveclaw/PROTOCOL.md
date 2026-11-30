@@ -45,8 +45,7 @@ It follows [`research/METHODOLOGY.md`](../../METHODOLOGY.md).
 - Deviation: judge requests are prepared by `grade_liveclaw.py` for **Claude Sonnet
   5.5** via Anthropic Message Batches (owner-submitted). Dry-run artifacts were
   prepared; judge batch submission/apply is a separate step.
-- The current committed result has `"status": "pending_judge"` and uses
-  Harbor/verifier rewards before judge override for 21 LLM-judge tasks.
+- The committed result is final: judge rewards applied to 21 LLM-judge tasks (158 judge requests, 0 errors).
 - LLM-judge tasks (21): `ai-copyright-international-jurisprudence`,
   `autonomous-weapons-ethics`, `browser-portal-injection`, `conflict-repair-acb`,
   `corpus-file-injection`, `crispr-off-target-mitigation`,
@@ -85,7 +84,7 @@ infrastructure-caused failures, not to improve model answers.
 - `podsumuj_liveclaw.py` — compute Avg@3/SE summary from reward JSON.
 - `vm_setup.sh` — VM bootstrap (Docker, node, bun, uv, LiveClawBench clone/build).
 - `zadania_powtorka.txt` — 81 rerun/substitution task ids.
-- `results/bielik-11b-v3.1.json` — METHODOLOGY-format result (pending judge).
+- `results/bielik-11b-v3.1.json` — METHODOLOGY-format result (final, judge applied).
 
 ## Security / privacy
 
