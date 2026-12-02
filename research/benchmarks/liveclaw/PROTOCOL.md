@@ -69,17 +69,28 @@ summary is `results/nagrody_po_podmianie.json` (post-substitution). The substitu
 documented as a deviation because it changes trial provenance; the intent is to remove
 infrastructure-caused failures, not to improve model answers.
 
-## Judge trial mapping caveat
+## Judge rewards and rerun trials
 
 `results/judge_rewards.json` contains 78 entries for 21 tasks. For 15 of those tasks
-(all also in `zadania_powtorka.txt`) there are 4 entries (3 from `jobs_pelny` and 1
-from `jobs_powtorka`) while `nagrody_po_podmianie.json` and the published per-trial
-artifact store 3 trials per task. The committed `recompute_liveclaw.py` preserves the
-published result by applying judge overrides only when the judge entry count equals the
-3 stored trials. The 15 four-entry tasks are therefore not remapped by recompute; their
-per-task judge rewards are recorded in `judge_rewards.json` for audit. This mapping is
-analyzed in `RAPORT_POPRAWKI2_PR374.md` and must be resolved by owner decision before
-changing published numbers.
+(all also in `zadania_powtorka.txt`) there are 4 entries: the judge graded all 3 trials
+from `jobs_pelny` and the rerun trial from `jobs_powtorka`. Only 3 trials are stored per
+task, and the first summary (`podsumuj_liveclaw.py`) applied judge rewards only when the
+entry count was 3. For these 15 tasks the judge rewards were dropped and the verifier
+rewards (mostly 0) were kept, which gave 4.0247.
+
+`results/substitutions.json` records which full-run trial each rerun replaced. The
+evidence is the API outage message `503 bielik-11b-v3.1 is temporarily unavailable` in
+the replaced trial's `agent/openclaw.txt`: in 73 of the 81 rerun tasks exactly one
+full-run trial has it. `recompute_liveclaw.py` keeps the other two full-run trials plus
+the rerun and applies the judge rewards to those 3 trials. For 1 of the 15 judge tasks
+(`email-reply-context-shift`) the replaced trial is not identifiable, but all 4 judge
+rewards are 0 there, so the choice cannot change the score (recompute asserts this).
+Verifier rewards are identical across the trials of these tasks, so
+`nagrody_po_podmianie.json` was already correct. Corrected score: 4.7845 (stderr 1.0600).
+
+9 trials outside the rerun list also hit the 503 outage (2026-11-29 20:30-20:31 and
+21:14-21:15) and were not rerun (listed under `unrepeated_503_trials`). They are scored
+as stored (0); these 9 tasks score 0 in their other trials as well.
 
 ## Deviations
 
@@ -89,8 +100,9 @@ changing published numbers.
   Fabryka/OpenClaw/Harbor runtime; max tokens/turn pinned to 8192 as in card.
 - 81 tasks had outage-window trials replaced by reruns (`zadania_powtorka.txt`,
   `results/nagrody_po_podmianie.json`).
-- 15 judge-overridden tasks have 4 judge entries for 3 stored trials; recompute keeps
-  published numbers and does not remap them without owner decision.
+- Score corrected from 4.0247 to 4.7845 on 2026-12-02 after mapping rerun trials to
+  judge rewards (`results/substitutions.json`); 9 outage trials outside the rerun list
+  were not rerun and are scored 0.
 - Some runtime/settings fields are unknown in committed artifacts; recorded as unknown
   in `results/bielik-11b-v3.1.json`.
 - Result is not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge,
@@ -103,6 +115,7 @@ changing published numbers.
 - `recompute_liveclaw.py` - recompute Avg@3/SE from committed artifacts.
 - `vm_setup.sh` - VM bootstrap (Docker, node, bun, uv, LiveClawBench clone/build).
 - `zadania_powtorka.txt` - 81 rerun/substitution task ids.
+- `results/substitutions.json` - replaced full-run trial per rerun task, with evidence.
 - `results/bielik-11b-v3.1.json` - METHODOLOGY-format result (final, judge applied).
 - `results/bielik-11b-v3.1.jsonl.gz` - per-task, per-trial scores (134 tasks x 3 trials).
 - `results/nagrody_po_podmianie.json` - post-substitution base rewards.
