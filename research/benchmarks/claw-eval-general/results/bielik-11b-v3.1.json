@@ -1,0 +1,25 @@
+{
+  "benchmark": "Claw-Eval General (EN)",
+  "model": "bielik-11b-v3.1",
+  "metric": "pass^3 (percent)",
+  "score": 2.4096385542168677,
+  "stderr": 1.6832180075559027,
+  "n": 83,
+  "date": "2026-11-29",
+  "harness": "claw-eval @ 5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7 (v1.1.0)",
+  "data": "claw-eval/Claw-Eval, split general (EN subset)",
+  "settings": {
+    "trials": 3,
+    "temperature": 0.0,
+    "temperature_note": "Deviation: generation_config.json recommends 0.3; run used 0.0 (methodology section 3). Fabryka API may not respect temperature (#372).",
+    "judge": "Claude Sonnet 5.5 via Anthropic Message Batches (offline)",
+    "subset": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 25 SERP skipped"
+  },
+  "other_metrics": {
+    "mean_task_score": 32.145983935742976,
+    "mean_task_score_stderr": 1.8831500736147495,
+    "pass3_count": 2
+  },
+  "deviations": "83 of 83 planned EN tasks graded (30 mock + 53 sandbox); 60 ZH and 25 SERP tasks skipped. Judge: Claude Sonnet 5.5 via Batches instead of official judge (not directly comparable). Temperature: used 0.0, generation_config.json recommends 0.3 (methodology section 3); Fabryka API may not respect temperature (#372); no rerun.",
+  "model_id": "bielik-11b-v3.1"
+}

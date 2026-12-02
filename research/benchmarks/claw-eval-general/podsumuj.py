@@ -23,7 +23,9 @@ if __name__ == "__main__" and not sys.flags.utf8_mode:
     sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
 
 HERE = Path(__file__).resolve().parent
-CLAW_SRC = Path(os.environ.get("CLAW_SRC", r"D:/VPS/fabryka/bench/_claw_src"))
+CLAW_SRC = Path(os.environ.get("CLAW_SRC", ""))
+if not CLAW_SRC or not (CLAW_SRC / "src").is_dir():
+    sys.exit("Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/).")
 sys.path.insert(0, str(CLAW_SRC / "src"))
 
 from claw_eval.graders.registry import get_grader  # noqa: E402

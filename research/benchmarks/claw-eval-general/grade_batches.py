@@ -21,7 +21,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 # Make the claw-eval harness importable.
-CLAW_SRC = Path(os.environ.get("CLAW_SRC", r"D:/VPS/fabryka/bench/_claw_src"))
+CLAW_SRC = Path(os.environ.get("CLAW_SRC", ""))
+if not CLAW_SRC or not (CLAW_SRC / "src").is_dir():
+    sys.exit("Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/).")
 sys.path.insert(0, str(CLAW_SRC / "src"))
 
 import anthropic  # noqa: E402
@@ -51,13 +53,9 @@ def _env(name):
 
 
 def _load_dotenv():
-    # best-effort load from research/.env without printing secrets
-    env_path = HERE.parents[2] / ".env"  # research/.env? adjust
-    # try a few candidates
-    candidates = [
-        Path("D:/VPS/fabryka/bench/claw-eval/research/.env"),
-        HERE / ".env",
-    ]
+    # Best-effort load from FABRYKA_ENV_FILE or a local .env next to this script.
+    env_file = os.environ.get("FABRYKA_ENV_FILE", "")
+    candidates = [Path(env_file)] if env_file else [HERE / ".env"]
     for p in candidates:
         if p.exists():
             for line in p.read_text(encoding="utf-8").splitlines():
@@ -65,7 +63,7 @@ def _load_dotenv():
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip())
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
             return
 
 

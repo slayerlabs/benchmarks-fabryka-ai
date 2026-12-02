@@ -1,7 +1,7 @@
 # Harness patches (claw-eval, outside this repo)
 
-The claw-eval harness lives in `D:/VPS/fabryka/bench/_claw_src` (git checkout
-`5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7`, v1.1.0, detached HEAD). Changes
+The claw-eval harness was checked out at commit
+`5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7` (v1.1.0, detached HEAD). Changes
 applied for R3 are recorded here because they cannot be committed to this repo.
 
 ## Problem 1 - judge loop with `--no-judge`
@@ -35,7 +35,7 @@ still produce a batch request instead of crashing.
 - `src/claw_eval/cli.py`
 - `src/claw_eval/graders/base.py`
 - `src/claw_eval/graders/llm_judge.py`
-- `research/api-benchmarks/claw-eval-general/grade_batches.py`
+- `research/benchmarks/claw-eval-general/grade_batches.py`
 
 ## Diff (harness)
 
@@ -43,5 +43,5 @@ still produce a batch request instead of crashing.
 """ + (open('/dev/null').read() if False else '') + """
 ```
 
-See `git diff` in `_claw_src` for the exact cli.py / base.py / llm_judge.py diff.
+See `git diff` in the local claw-eval checkout for the exact cli.py / base.py / llm_judge.py diff.
 The grade_batches.py diff is tracked in this repo.
