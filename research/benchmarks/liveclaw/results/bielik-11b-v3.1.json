@@ -14,7 +14,47 @@
     "trials": 3,
     "max_tokens_turn": 8192,
     "context_window": 32768,
-    "temperature": "runtime default (see deviations)",
+    "temperature": {
+      "unknown": "Fabryka/OpenClaw runtime did not record temperature; not in committed artifacts"
+    },
+    "top_p": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "top_k": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "dtype": {
+      "unknown": "served through Fabryka API; provider does not expose serving precision"
+    },
+    "quantization": {
+      "unknown": "served through Fabryka API; provider does not expose quantization"
+    },
+    "serving_stack": {
+      "unknown": "Fabryka AI OpenAI-compatible API behind OpenClaw/Harbor; version not recorded"
+    },
+    "hardware": {
+      "unknown": "rented VM for Harbor/OpenClaw containers; API-side hardware not exposed"
+    },
+    "concurrency": {
+      "unknown": "Harbor/OpenClaw trial concurrency not recorded in committed artifacts"
+    },
+    "chat_template": {
+      "unknown": "applied by OpenClaw/agent runtime; template not recorded"
+    },
+    "system_prompt": {
+      "unknown": "agent/runtime system prompt not recorded in committed artifacts"
+    },
+    "reasoning_mode": {
+      "unknown": "no reasoning setting recorded in committed artifacts"
+    },
+    "seed": {
+      "unknown": "not recorded; 3 independent trials per task"
+    },
+    "output_limit_tokens_per_turn": 8192,
+    "truncated_answers": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "stderr_method": "standard error over 134 per-task Avg@3 values on 0-100 scale: sqrt(sum((x_i-mean)^2)/(n*(n-1)))",
     "timeout_multiplier": 2.0,
     "endpoint": "https://fabryka.ai/v1"
   },

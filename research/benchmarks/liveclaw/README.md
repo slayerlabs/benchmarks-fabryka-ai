@@ -10,25 +10,26 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 - Metric: Avg@3, mean per-task score over 3 independent trials, scaled to [0, 100].
 - Model: Bielik 11B v3.1 (`bielik-11b-v3.1`) through [fabryka.ai](https://fabryka.ai/platform).
 - Settings: 134 tasks x 3 trials, max 8192 tokens/turn, context window 32768, VM with Docker.
-  See `PROTOCOL.md`.
+  See `PROTOCOL.md` and `results/bielik-11b-v3.1.json` for recorded/unknown settings.
 
 ## Results
 
-| model | Avg@3 | stderr | n | date | status |
-|---|---:|---:|---:|---|---|
-| Bielik 11B v3.1 (`bielik-11b-v3.1`) | 4.02 | 1.04 | 134 | 2026-11-30 | final |
-| Slayer 1B (`slayer-1b`) | null | null | null | 2026-11-30 | null |
+| model | how it runs | Avg@3 | stderr | n | date | status |
+|---|---|---:|---:|---:|---|---|
+| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.02 | 1.04 | 134 | 2026-11-30 | final |
+| Slayer 1B (`slayer-1b`) | not run (context window too small) | null | null | null | 2026-11-30 | null |
 
 > Final: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
 
 ## Artifacts
 
 - `results/bielik-11b-v3.1.json` - METHODOLOGY-format result.
-- `results/bielik-11b-v3.1.jsonl.gz` - one row per task trial: `task_id`, `trial`, `score`.
+- `results/bielik-11b-v3.1.jsonl.gz` - one row per task trial: `task_id`, `trial`, `score`. Trajectories/model outputs are intentionally not included; this file is the per-task/per-trial score artifact used for recomputation.
 - `results/nagrody_po_podmianie.json` - post-substitution base rewards (all 134 tasks x 3 trials).
 - `results/judge_rewards.json` - judge reward overrides for 21 LLM-judge tasks.
 - `grade_liveclaw.py`, `podsumuj_liveclaw.py` - judge preparation/summary scripts.
 - `recompute_liveclaw.py` - recomputes Avg@3 and stderr from committed artifacts.
+- `run.sh` - interface check/recompute helper; `--limit N` writes smoke output outside `results/`.
 
 ## Recompute
 
@@ -37,6 +38,19 @@ python research/benchmarks/liveclaw/recompute_liveclaw.py research/benchmarks/li
 ```
 
 Expected output: `n=134 avg3=4.0247 stderr=1.0390` (and the same from `results/bielik-11b-v3.1.jsonl.gz`).
+
+## Reproduction
+
+Full generation requires the LiveClawBench/Harbor/OpenClaw VM setup, Fabryka API credentials,
+and owner-submitted Anthropic judge batches for 21 tasks. See `PROTOCOL.md` and `vm_setup.sh`.
+The committed artifacts support offline recomputation and smoke checks:
+
+```bash
+bash research/benchmarks/liveclaw/run.sh bielik-11b-v3.1 --limit 5
+```
+
+The smoke check reads committed per-task scores, recomputes the selected subset, and writes
+to `out/limit/` (never `results/`).
 
 ## Slayer 1B
 
@@ -49,4 +63,5 @@ so the earlier "no tool-calling/chat-template support" reason is no longer curre
 
 See `PROTOCOL.md`. Main deviations: Claude Sonnet 5.5 judge via Anthropic Batches instead
 of official DeepSeek-V3.2; model context 32768 vs 256k reference; 81 tasks had outage-window
-trials rerun/substituted (substitution list in `zadania_powtorka.txt`).
+trials rerun/substituted (substitution list in `zadania_powtorka.txt`); some runtime
+settings were not recorded in committed artifacts and are marked unknown in result JSON.

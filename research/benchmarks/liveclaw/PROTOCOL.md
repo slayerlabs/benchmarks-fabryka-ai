@@ -30,7 +30,10 @@ It follows [`benchmarks/docs/methodology.md`](../../../benchmarks/docs/methodolo
 - Agent: OpenClaw.
 - Timeout multiplier: 2.0.
 - Sandbox: Docker required; mock services and agent run in containers on a rented VM.
-- Same settings for every model.
+- Same settings for every model where run is possible.
+- Temperature/top_p/top_k/dtype/quantization/serving stack/hardware/concurrency/chat template/
+  system prompt/reasoning/seed/truncation count: not fully recorded in committed artifacts;
+  `results/bielik-11b-v3.1.json` marks them as `unknown` with reasons.
 
 ## Metric
 
@@ -42,9 +45,8 @@ It follows [`benchmarks/docs/methodology.md`](../../../benchmarks/docs/methodolo
 ## Judge deviation
 
 - Official LiveClaw LLM judge: DeepSeek-V3.2. Fabryka does not serve DeepSeek-V3.2.
-- Deviation: judge requests are prepared by `grade_liveclaw.py` for **Claude Sonnet
-  5.5** via Anthropic Message Batches (owner-submitted). Dry-run artifacts were
-  prepared; judge batch submission/apply is a separate step.
+- Deviation: judge requests were prepared by `grade_liveclaw.py` for **Claude Sonnet
+  5.5** via Anthropic Message Batches (owner-submitted).
 - The committed result is final: judge rewards applied to 21 LLM-judge tasks (158 judge requests, 0 errors).
 - LLM-judge tasks (21): `ai-copyright-international-jurisprudence`,
   `autonomous-weapons-ethics`, `browser-portal-injection`, `conflict-repair-acb`,
@@ -67,6 +69,18 @@ summary is `results/nagrody_po_podmianie.json` (post-substitution). The substitu
 documented as a deviation because it changes trial provenance; the intent is to remove
 infrastructure-caused failures, not to improve model answers.
 
+## Judge trial mapping caveat
+
+`results/judge_rewards.json` contains 78 entries for 21 tasks. For 15 of those tasks
+(all also in `zadania_powtorka.txt`) there are 4 entries (3 from `jobs_pelny` and 1
+from `jobs_powtorka`) while `nagrody_po_podmianie.json` and the published per-trial
+artifact store 3 trials per task. The committed `recompute_liveclaw.py` preserves the
+published result by applying judge overrides only when the judge entry count equals the
+3 stored trials. The 15 four-entry tasks are therefore not remapped by recompute; their
+per-task judge rewards are recorded in `judge_rewards.json` for audit. This mapping is
+analyzed in `RAPORT_POPRAWKI2_PR374.md` and must be resolved by owner decision before
+changing published numbers.
+
 ## Deviations
 
 - Judge: Claude Sonnet 5.5 via Anthropic Batches instead of DeepSeek-V3.2.
@@ -75,8 +89,12 @@ infrastructure-caused failures, not to improve model answers.
   Fabryka/OpenClaw/Harbor runtime; max tokens/turn pinned to 8192 as in card.
 - 81 tasks had outage-window trials replaced by reruns (`zadania_powtorka.txt`,
   `results/nagrody_po_podmianie.json`).
-- Result is not directly comparable to LFM3-1.7B card (45.60) because of judge,
-  context, endpoint/runtime, and rerun-substitution deviations.
+- 15 judge-overridden tasks have 4 judge entries for 3 stored trials; recompute keeps
+  published numbers and does not remap them without owner decision.
+- Some runtime/settings fields are unknown in committed artifacts; recorded as unknown
+  in `results/bielik-11b-v3.1.json`.
+- Result is not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge,
+  context, endpoint/runtime, rerun-substitution, and settings-recording deviations.
 
 ## Artifacts
 

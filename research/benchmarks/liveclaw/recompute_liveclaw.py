@@ -1,4 +1,4 @@
-﻿import json, gzip, math, sys
+import json, gzip, math, sys
 from pathlib import Path
 base=Path(sys.argv[1])
 nag=json.load(open(base/'results'/'nagrody_po_podmianie.json',encoding='utf-8'))

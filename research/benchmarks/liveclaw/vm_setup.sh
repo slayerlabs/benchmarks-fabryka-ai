@@ -15,7 +15,7 @@ uv python install 3.12 --default --preview
 docker --version; node --version; bun --version; uv --version; python3 --version
 cd /root && [ -d LiveClawBench ] || git clone https://github.com/Mosi-AI/LiveClawBench.git
 cd LiveClawBench && git checkout -q 303dc77ea8d8b6c5b6fc561348b24d13f0c4e448 && git log --oneline -1
-echo BUDOWA > /root/SETUP_STATUS
+echo BUILD > /root/SETUP_STATUS
 t0=$(date +%s)
-bash setup.sh && uv pip install -q --python .venv/bin/python "daytona<2" && echo "GOTOWE $(( ($(date +%s)-t0)/60 )) min" > /root/SETUP_STATUS || echo "BLAD setup.sh" > /root/SETUP_STATUS
+bash setup.sh && uv pip install -q --python .venv/bin/python "daytona<2" && echo "READY $(( ($(date +%s)-t0)/60 )) min" > /root/SETUP_STATUS || echo "ERROR setup.sh" > /root/SETUP_STATUS
 docker images | wc -l; df -h / | tail -1

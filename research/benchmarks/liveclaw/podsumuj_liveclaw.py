@@ -81,7 +81,7 @@ def main():
         'deviations':[
             'Judge: Claude Sonnet via Anthropic Batches (owner-submitted) instead of official DeepSeek-V3.2; deviation recorded.',
             'Model context 32768 vs LFM3 reference 256k; fabryka.ai endpoint.',
-            'Powtorka substitution list applied when judge/nagrody prepared: '+str(sorted(powtorka)),
+            f'Powtorka substitution list applied when judge/nagrody prepared: {len(powtorka)} tasks (see zadania_powtorka.txt).',
         ],
         'per_task':{k:[round(x,6) for x in v] for k,v in per_task.items()},
     }
