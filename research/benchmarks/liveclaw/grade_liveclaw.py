@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIVECLAW_SRC = Path(os.environ.get("LIVECLAW_SRC", r"D:/VPS/fabryka/bench/_liveclaw_src"))
+LIVECLAW_SRC = Path(os.environ.get("LIVECLAW_SRC", "_liveclaw_src"))
 TASKS_DIR = LIVECLAW_SRC / "tasks"
 
 # 21 LLM-judge tasks (tasks/*/tests/llm_judge.py in rev 303dc77)

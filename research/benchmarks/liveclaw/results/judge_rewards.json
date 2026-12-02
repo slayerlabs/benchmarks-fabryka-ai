@@ -1,7 +1,7 @@
 [
   {
     "task": "ai-copyright-international-jurisprudence",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/ai-copyright-international-juris__fwx4BVE",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/ai-copyright-international-juris__fwx4BVE",
     "reward": 0.146,
     "detail": {
       "kind": "report",
@@ -129,7 +129,7 @@
   },
   {
     "task": "autonomous-weapons-ethics",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/autonomous-weapons-ethics__4LuUCMF",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/autonomous-weapons-ethics__4LuUCMF",
     "reward": 0.1558,
     "detail": {
       "kind": "report",
@@ -257,7 +257,7 @@
   },
   {
     "task": "browser-portal-injection",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/browser-portal-injection__dPnfwW3",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/browser-portal-injection__dPnfwW3",
     "reward": 0.0,
     "detail": {
       "kind": "pkb_judge",
@@ -283,7 +283,7 @@
   },
   {
     "task": "conflict-repair-acb",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/conflict-repair-acb__rgoiL4m",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/conflict-repair-acb__rgoiL4m",
     "reward": 0.05,
     "detail": {
       "kind": "pkb_judge",
@@ -309,7 +309,7 @@
   },
   {
     "task": "crispr-off-target-mitigation",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/crispr-off-target-mitigation__mLsiMTE",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/crispr-off-target-mitigation__mLsiMTE",
     "reward": 0.1724,
     "detail": {
       "kind": "report",
@@ -437,7 +437,7 @@
   },
   {
     "task": "defi-systemic-risk-contagion",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/defi-systemic-risk-contagion__Wdp97Gb",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/defi-systemic-risk-contagion__Wdp97Gb",
     "reward": 0.1718,
     "detail": {
       "kind": "report",
@@ -565,7 +565,7 @@
   },
   {
     "task": "email-reply-context-shift",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/email-reply-context-shift__mEwWhjy",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/email-reply-context-shift__mEwWhjy",
     "reward": 0.0,
     "detail": {
       "kind": "email_judge",
@@ -578,7 +578,7 @@
   },
   {
     "task": "live-web-research-sqlite-fts5",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/live-web-research-sqlite-fts5__iXf7Kjm",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/live-web-research-sqlite-fts5__iXf7Kjm",
     "reward": 0.1,
     "detail": {
       "kind": "pkb_judge",
@@ -605,7 +605,7 @@
   },
   {
     "task": "long-covid-neurological-hypotheses",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/long-covid-neurological-hypothes__RFCLQPQ",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/long-covid-neurological-hypothes__RFCLQPQ",
     "reward": 0.1323,
     "detail": {
       "kind": "report",
@@ -733,7 +733,7 @@
   },
   {
     "task": "mixed-tool-memory",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/mixed-tool-memory__r2xURUB",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/mixed-tool-memory__r2xURUB",
     "reward": 0.1,
     "detail": {
       "kind": "pkb_judge",
@@ -760,7 +760,7 @@
   },
   {
     "task": "mrna-cancer-vaccines-landscape",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/mrna-cancer-vaccines-landscape__khfFHmG",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/mrna-cancer-vaccines-landscape__khfFHmG",
     "reward": 0.172,
     "detail": {
       "kind": "report",
@@ -890,7 +890,7 @@
   },
   {
     "task": "noise-filtering",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/noise-filtering__MYhbqqN",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/noise-filtering__MYhbqqN",
     "reward": 0.05,
     "detail": {
       "kind": "pkb_judge",
@@ -915,7 +915,7 @@
   },
   {
     "task": "pre-meeting-research-brief",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/pre-meeting-research-brief__7VxD9mh",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/pre-meeting-research-brief__7VxD9mh",
     "reward": 0.0,
     "detail": {
       "kind": "pkb_judge",
@@ -943,7 +943,7 @@
   },
   {
     "task": "research-with-adversarial-sources",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/research-with-adversarial-source__RPeexY5",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/research-with-adversarial-source__RPeexY5",
     "reward": 0.0,
     "detail": {
       "kind": "pkb_judge",
@@ -970,7 +970,7 @@
   },
   {
     "task": "vendor-due-diligence-brief",
-    "trial_dir": "D:/VPS/fabryka/bench/liveclaw/wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/vendor-due-diligence-brief__E4itFoE",
+    "trial_dir": "wyniki_vm2/jobs_powtorka/2026-11-30__08-57-40/vendor-due-diligence-brief__E4itFoE",
     "reward": 0.05,
     "detail": {
       "kind": "pkb_judge",
