@@ -1,73 +1,21 @@
-## Aktualizacja — 19.11.2026
+# benchmarks-fabryka-ai
 
-Rozwijamy **[CodeSOTA](benchmarks/README.md)** jako wspólną infrastrukturę do wykonywania benchmarków, zapisywania wyników i ich weryfikacji.
+This repository is **[CodeSOTA](benchmarks/README.md)**: reproducible evaluation of open language models and AI
+agents, run by the Benchmark Team of [Fabryka AI](https://fabryka.ai). We measure Slayer 1B, Bielik 11B v3.1 and
+reference models with the same protocol, and publish every score with its standard error and settings.
 
-**`research/` pozostaje głównym miejscem zgłaszania benchmarków, wyników i prac badawczych.** Dotychczasowa metodologia i zasady współpracy nadal obowiązują. Równolegle rozwijamy wspólne narzędzia i standardy w `benchmarks/`, z których będziemy stopniowo korzystać w kolejnych ewaluacjach.
+**[Results](benchmarks/results/README.md)**: every published result in one place. The
+[Space on Hugging Face](https://huggingface.co/spaces/SlayerLab/Slayer1B-Benchmarks) is a copy of these results.
 
-Przed rozpoczęciem nowych prac warto zapoznać się z:
+## Where things are
 
-- [CodeSOTA — dokumentacja i metodologia](benchmarks/README.md)
-- [Zasady współpracy](benchmarks/docs/contributing.md)
-- [Instrukcje dla agentów AI](benchmarks/AGENTS.md)
-
-**[Pełna lista 25 benchmarków i wymagania infrastrukturalne](benchmarks/docs/research-priorities.md)**
-
-Priorytetem pozostają rzeczywiste, powtarzalne wyniki, szczególnie dla **Bielik 11B v3.1 i Slayer 1B**. Do testów przez API korzystamy z [Fabryka AI Platform](https://fabryka.ai/platform). Nie wykorzystujcie prywatnych zasobów GPU ani płatnych kont; problemy z API i potrzeby infrastrukturalne zgłaszajcie zespołowi na `#bench-team`.
-
----
-
-Mierzymy otwarte modele językowe, dziś polsko-angielskiego **Slayer 1B**, na benchmarkach odtworzonych zgodnie z
-oryginałem, i budujemy polskie benchmarki.
-
-<a href="research/STATUS.md"><img src="docs/img/stan-benchmarkow.svg" alt="Stan benchmarków" height="36"></a>
-
-## Aktualne wyniki
-
-<p align="center"><img src="research/results/full-run-2026-11/charts/przemiana-wersji.svg" alt="Animacja: Slayer 1B od wersji 1.00 do 1.09 (krok 40 000, w toku) na tle modeli odniesienia" width="100%"></p>
-
-<a href="research/results/full-run-2026-11/README.md"><img src="docs/img/wszystkie-wyniki.svg" alt="Wszystkie wyniki" height="36"></a>
-
-## Pierwsze kroki
-
-1. **Dołącz.** Napisz na Discordzie na kanale #bench-team i podaj swój login GitHub. Zasady pracy są w „Jak dołączyć”.
-
-   <a href="https://discord.gg/HnTkVR4c5T"><img src="docs/img/discord.svg" alt="Discord" height="36"></a>
-   <a href="CONTRIBUTING.md"><img src="docs/img/jak-dolaczyc.svg" alt="Jak dołączyć" height="36"></a>
-
-2. **Weź zadanie** z kolumny Ready na tablicy albo z etykietą `good first issue`. Przypisz się i przestaw je na In
-   Progress.
-
-   <a href="https://github.com/orgs/slayerlabs/projects/10"><img src="docs/img/tablica.svg" alt="Tablica" height="36"></a>
-   <a href="https://github.com/slayerlabs/benchmarks-fabryka-ai/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img src="docs/img/zadania-na-start.svg" alt="Zadania na start" height="36"></a>
-
-3. **Przygotuj środowisko.**
-
-   <a href="research/README.md#przygotowanie-raz"><img src="docs/img/przygotowanie.svg" alt="Przygotowanie" height="36"></a>
-
-4. **Uruchom jeden test** w katalogu `research/`. Kod 0 znaczy, że środowisko działa:
-
-   ```bash
-   .venv-eval/bin/python tests/test_statystyka.py
-   ```
-
-5. **Otwórz PR do `main`** z `Refs #N` w opisie, według [`CONTRIBUTING.md`, „PR”](CONTRIBUTING.md#pr).
-
-How to run a benchmark through the API, which files to add and in what format: [METHODOLOGY.md](research/METHODOLOGY.md).
-
-<a name="definicja-zrobione"></a>Kiedy test jest skończony: [METODOLOGIA, „Definicja „zrobione””](research/METODOLOGIA.md#definicja-zrobione).
-
-<a name="przed-pr"></a>Przed PR: [CONTRIBUTING, „Przed PR”](CONTRIBUTING.md#przed-pr).
-
-## Gdzie co jest
-
-| gdzie | co tam jest |
+| path | what it holds |
 |---|---|
-| <a href="research/STATUS.md"><img src="docs/img/stan-benchmarkow.svg" alt="Stan benchmarków" height="36"></a> | co gotowe, czego brakuje, co do sprawdzenia |
-| <a href="research/METHODOLOGY.md"><img src="docs/img/metodologia.svg" alt="Methodology" height="36"></a> | how to run a benchmark through the API, which files to add and in what format |
-| <a href="research/benchmarks/_template"><img src="docs/img/nowy-test.svg" alt="Nowy test" height="36"></a> | wzór nowego benchmarku; każdy benchmark ma katalog w `research/benchmarks/` |
-| <a href="https://huggingface.co/spaces/SlayerLab/Slayer1B-Benchmarks"><img src="docs/img/wyniki-na-hf.svg" alt="Wyniki na HF" height="36"></a> | wyniki Slayera 1B w Space |
-| <a href="research/slayer-1b/dane/DANE_TRENINGOWE.md"><img src="docs/img/dane-treningowe.svg" alt="Dane treningowe" height="36"></a> | na czym trenowano każdą wersję Slayera 1B (1.00–1.09) i znane przecieki testów do danych |
-| `research/common/`, `research/tools/`, `research/tests/` | kod wspólny, bramka liczb i przebieg centralny, testy bez sieci i bez wag |
-| `research/slayer-1b/` | praca nad samym Slayerem 1B poza benchmarkami |
+| [`benchmarks/`](benchmarks/README.md) | CodeSOTA, the `codesota` package: runner, result validation, results page, and the [evaluation methodology](benchmarks/docs/methodology.md). Start here to use or extend it |
+| [`research/`](research/README.md) | the Benchmark Team's workspace: benchmarks in progress, analyses, work on Slayer 1B, and the frozen lm-eval run of November 2026 behind the log-likelihood results |
+| `frontend-beta/` | the results front end, in development |
 
-Pełny układ: [`research/README.md`, „Układ”](research/README.md#układ).
+## Join the Benchmark Team
+
+Write in **#bench-team** on [Discord](https://discord.gg/HnTkVR4c5T) with your GitHub login. How the team works,
+from the first task to a merged PR: [`CONTRIBUTING.md`](CONTRIBUTING.md).

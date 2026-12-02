@@ -5,8 +5,11 @@ Which guide applies depends on where your change goes:
 | You are changing | Follow |
 |---|---|
 | `benchmarks/`: the `codesota` package, its tests and docs | this guide and [`../AGENTS.md`](../AGENTS.md) |
-| `research/benchmarks/`: benchmarks evaluated with lm-eval, results, research code | the root [`CONTRIBUTING.md`](../../CONTRIBUTING.md) and [`research/METODOLOGIA.md`](../../research/METODOLOGIA.md) (Polish) |
-| a new benchmark run through a model API, in `research/api-benchmarks/<name>/` (the first such PR creates the directory) | [`research/METHODOLOGY.md`](../../research/METHODOLOGY.md) |
+| a new log-likelihood benchmark | this guide, [section 5](#5-writing-an-integration): an entry in the runner's catalog |
+| a new benchmark of any other kind, in `research/benchmarks/<name>/` | [`research/benchmarks/README.md`](../../research/benchmarks/README.md) |
+| `research/studies/2026-10-lm-eval-benchmarks/`: cards and results of the frozen November 2026 lm-eval full run | only fixes of errors in that run, by [`METODOLOGIA.md`](../../research/studies/2026-10-lm-eval-benchmarks/METODOLOGIA.md) (Polish) |
+| team process: contact, board, review paths | the root [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
+| how a model is configured for any run (precision, decoding, repeats, output limit, standard errors) | [`methodology.md`](methodology.md) |
 
 If your change touches both, follow both. The `codesota` package runs the benchmarks of its catalog
 ([`BENCHMARKS.md`](../BENCHMARKS.md), [`running.md`](running.md)); most benchmarks there are not implemented yet.
@@ -62,7 +65,9 @@ Prefer primary sources. If a source is inaccessible, say so; do not reconstruct 
 Benchmarks scored from log-likelihoods through lm-eval are added to the runner: an entry in
 `src/codesota/catalog.py` (pinned data, scoring, status with its evidence), its lm-eval configuration in
 `src/codesota/runner/tasks.py`, and its documents and expected requests in `tests/test_runner.py`. A benchmark of
-another kind (generation, an external scorer) extends the runner first, in its own PR. Either way, an integration is
+another kind (generation, an external scorer) goes to `research/benchmarks/<name>/` by
+[its guide](../../research/benchmarks/README.md); extending the runner to such benchmarks is proposed in an issue
+first. Either way, an integration is
 expected to:
 
 - run through the official implementation and scorer where one exists, pinned;
