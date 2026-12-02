@@ -1,0 +1,22 @@
+{
+  "benchmark": "LiveClawBench",
+  "model": "slayer-1b",
+  "metric": "Avg@3",
+  "score": null,
+  "stderr": null,
+  "n": null,
+  "date": "2026-11-30",
+  "status": "null",
+  "harness": "Mosi-AI/LiveClawBench @ 303dc77ea8d8b6c5b6fc561348b24d13f0c4e448 (liveclawbench@0.2.0)",
+  "data": "Mosi-AI/LiveClawBench, 134 tasks (53 easy / 58 medium / 23 hard)",
+  "settings": {
+    "agent": "openclaw",
+    "trials": 3,
+    "max_tokens_turn": 8192,
+    "context_window": 4096
+  },
+  "deviations": [
+    "None (not run as null: Slayer 1B context window 4096 tokens is below LiveClaw task requirements; benchmark not cut down to fit. See benchmarks/docs/methodology.md, section 8)."
+  ],
+  "reason": "Context window 4096 tokens is below LiveClaw task requirements; benchmark not cut down to fit (methodology.md section 8)."
+}
