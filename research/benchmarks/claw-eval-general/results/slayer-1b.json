@@ -14,5 +14,5 @@
     "subset": "83 EN tasks (30 mock + 53 sandbox)"
   },
   "score_null_reason": "Claw-Eval General prompts exceed Slayer 1B's 4096-token context window, so the model cannot run the benchmark (benchmarks/docs/methodology.md, section 8). The benchmark was not cut down to fit the model.",
-  "deviations": "Not run: context window too small for benchmark prompts (methodology section 8 null)."
+  "deviations": "null: prompts exceed Slayer 1B's 4096-token context window (methodology section 8); benchmark was not cut down to fit the model."
 }

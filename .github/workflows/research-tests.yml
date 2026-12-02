@@ -37,6 +37,7 @@ jobs:
           tests/test_blimp_checkpoints_independent.py
           tests/test_cb.py
           tests/test_cbd.py
+          tests/test_claw_eval_general.py
           tests/test_coqa.py
           tests/test_drop.py
           tests/test_full_run_report.py

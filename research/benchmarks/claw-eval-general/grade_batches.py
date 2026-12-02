@@ -8,6 +8,7 @@ Usage:
     python grade_batches.py --trace-dir <dir> [--tasks-dir <dir>] [--out <jsonl>]
     python grade_batches.py --trace-dir <dir> --submit
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,21 +24,22 @@ HERE = Path(__file__).resolve().parent
 # Make the claw-eval harness importable.
 CLAW_SRC = Path(os.environ.get("CLAW_SRC", ""))
 if not CLAW_SRC or not (CLAW_SRC / "src").is_dir():
-    sys.exit("Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/).")
+    sys.exit(
+        "Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/)."
+    )
 sys.path.insert(0, str(CLAW_SRC / "src"))
 
-import anthropic  # noqa: E402
-
-from claw_eval.graders.llm_judge import (  # noqa: E402
-    JudgeResult,
-    _SYSTEM_PROMPT,
+import anthropic
+from claw_eval.cli import _grade_with_optional_params
+from claw_eval.graders.llm_judge import (
     _ACTIONS_SYSTEM_PROMPT,
+    _SYSTEM_PROMPT,
     _VISUAL_SYSTEM_PROMPT,
+    JudgeResult,
 )
-from claw_eval.models.task import TaskDefinition  # noqa: E402
-from claw_eval.graders.registry import get_grader  # noqa: E402
-from claw_eval.trace.reader import load_trace  # noqa: E402
-from claw_eval.cli import _grade_with_optional_params  # noqa: E402
+from claw_eval.graders.registry import get_grader
+from claw_eval.models.task import TaskDefinition
+from claw_eval.trace.reader import load_trace
 
 JUDGE_MODEL_DEFAULT = os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")
 INPUT_USD_PER_MTOK = float(os.environ.get("JUDGE_BATCH_INPUT_USD_PER_MTOK", "1"))
@@ -69,12 +71,15 @@ def _load_dotenv():
 
 class _RecordingResponse:
     def __init__(self):
-        self.choices = [type("C", (), {"message": type("M", (), {"content": "{}"})()})()]
+        self.choices = [
+            type("C", (), {"message": type("M", (), {"content": "{}"})()})()
+        ]
 
 
 class _RecordingCompletions:
     def __init__(self, judge):
         self.judge = judge
+
     def create(self, *args, **kwargs):
         messages = kwargs.get("messages", []) or []
         content = ""
@@ -93,8 +98,17 @@ class _RecordingCompletions:
                 "messages": [{"role": "user", "content": content}],
             },
         }
-        self.judge.requests.append({"custom_id": cid, "request": req, "method": "complete"})
-        self.judge._call_log.append({"method": "complete", "rubric_preview": content[:300], "score": 0.5, "reasoning": "recorded"})
+        self.judge.requests.append(
+            {"custom_id": cid, "request": req, "method": "complete"}
+        )
+        self.judge._call_log.append(
+            {
+                "method": "complete",
+                "rubric_preview": content[:300],
+                "score": 0.5,
+                "reasoning": "recorded",
+            }
+        )
         return _RecordingResponse()
 
 
@@ -146,7 +160,16 @@ class RecordingJudge:
                     if url.startswith("data:"):
                         meta, b64 = url.split(",", 1)
                         mime = meta.split(":")[1].split(";")[0]
-                        content.append({"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64}})
+                        content.append(
+                            {
+                                "type": "image",
+                                "source": {
+                                    "type": "base64",
+                                    "media_type": mime,
+                                    "data": b64,
+                                },
+                            }
+                        )
                     else:
                         content.append({"type": "text", "text": url})
                 else:
@@ -161,12 +184,16 @@ class RecordingJudge:
             },
         }
         self.requests.append({"custom_id": cid, "request": req, "method": method})
-        self._call_log.append({
-            "method": method,
-            "rubric_preview": (user_content[:300] if isinstance(user_content, str) else "") ,
-            "score": 0.5,
-            "reasoning": "recorded",
-        })
+        self._call_log.append(
+            {
+                "method": method,
+                "rubric_preview": (
+                    user_content[:300] if isinstance(user_content, str) else ""
+                ),
+                "score": 0.5,
+                "reasoning": "recorded",
+            }
+        )
         return JudgeResult(score=0.5, reasoning="recorded")
 
     def evaluate(self, task_prompt, conversation, actions_summary, rubric):
@@ -186,7 +213,9 @@ class RecordingJudge:
         )
         return self._record("evaluate_actions", _ACTIONS_SYSTEM_PROMPT, user_msg)
 
-    def evaluate_visual(self, rubric, reference_images_b64, candidate_images_b64, context=""):
+    def evaluate_visual(
+        self, rubric, reference_images_b64, candidate_images_b64, context=""
+    ):
         # Replicate LLMJudge.evaluate_visual content construction
         content_parts = []
         header = "## Visual Evaluation\n"
@@ -207,22 +236,46 @@ class RecordingJudge:
         header += 'Respond with JSON only: {"score": <float>, "reasoning": "<brief explanation>"}'
         content_parts.append({"type": "text", "text": header})
         if reference_images_b64:
-            content_parts.append({"type": "text", "text": f"\n### Reference ({len(reference_images_b64)} images)"})
+            content_parts.append(
+                {
+                    "type": "text",
+                    "text": f"\n### Reference ({len(reference_images_b64)} images)",
+                }
+            )
             for img in reference_images_b64:
-                content_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img}"}})
+                content_parts.append(
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{img}"},
+                    }
+                )
         if candidate_images_b64:
-            content_parts.append({"type": "text", "text": f"\n### Candidate ({len(candidate_images_b64)} images)"})
+            content_parts.append(
+                {
+                    "type": "text",
+                    "text": f"\n### Candidate ({len(candidate_images_b64)} images)",
+                }
+            )
             for img in candidate_images_b64:
-                content_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img}"}})
+                content_parts.append(
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{img}"},
+                    }
+                )
         return self._record("evaluate_visual", _VISUAL_SYSTEM_PROMPT, content_parts)
-
 
 
 def _load_snapshot(trace_path, task, task_dir):
     """Full env snapshot saved by the patched harness + local grader files (as cli.py does)."""
     import base64 as _b64
+
     snap = None
-    f = Path(trace_path).parent / f"{Path(trace_path).stem}_snapshot" / "env_snapshot_full.json"
+    f = (
+        Path(trace_path).parent
+        / f"{Path(trace_path).stem}_snapshot"
+        / "env_snapshot_full.json"
+    )
     if f.exists():
         snap = json.loads(f.read_text(encoding="utf-8"))
     local = getattr(task, "local_grader_files", None) or []
@@ -230,9 +283,16 @@ def _load_snapshot(trace_path, task, task_dir):
         snap = snap or {}
         for rel in local:
             lp = Path(task_dir) / rel
-            snap[f"local_file:{rel}"] = ({"encoding": "base64", "content": _b64.b64encode(lp.read_bytes()).decode()}
-                                         if lp.exists() else {"error": f"not found: {lp}"})
+            snap[f"local_file:{rel}"] = (
+                {
+                    "encoding": "base64",
+                    "content": _b64.b64encode(lp.read_bytes()).decode(),
+                }
+                if lp.exists()
+                else {"error": f"not found: {lp}"}
+            )
     return snap
+
 
 def extract(trace_dir, tasks_dir, model_id, out_path):
     trace_dir = Path(trace_dir)
@@ -244,7 +304,9 @@ def extract(trace_dir, tasks_dir, model_id, out_path):
         if trace_path.name.startswith("judge_"):
             continue
         try:
-            start, messages, dispatches, media_events, end, audit_data = load_trace(trace_path)
+            start, messages, dispatches, media_events, _end, audit_data = load_trace(
+                trace_path
+            )
         except Exception:
             continue
         task_id = start.task_id
@@ -257,9 +319,14 @@ def extract(trace_dir, tasks_dir, model_id, out_path):
         judge = RecordingJudge(model_id, task_id, trace_path.stem, trial_index)
         grader = get_grader(task_id, tasks_dir=tasks_dir, task_dir=task_dir)
         try:
-            scores, judge_calls = _grade_with_optional_params(
-                grader, messages, dispatches, task,
-                audit_data=audit_data, judge=judge, media_events=media_events,
+            _scores, _judge_calls = _grade_with_optional_params(
+                grader,
+                messages,
+                dispatches,
+                task,
+                audit_data=audit_data,
+                judge=judge,
+                media_events=media_events,
                 env_snapshot=_load_snapshot(trace_path, task, task_dir),
             )
         except Exception as e:
@@ -280,8 +347,7 @@ def extract(trace_dir, tasks_dir, model_id, out_path):
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        for req in all_requests:
-            f.write(json.dumps(req, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(req, ensure_ascii=False) + "\n" for req in all_requests)
     # mapping
     mapping_path = out_path.with_suffix(".mapping.json")
     with open(mapping_path, "w", encoding="utf-8") as f:
@@ -316,15 +382,21 @@ def extract(trace_dir, tasks_dir, model_id, out_path):
     print(f"[extract] wrote {out_path}")
     print(f"[extract] mapping {mapping_path}")
     if est > COST_CAP_USD:
-        print(f"[extract] STOP: estimated cost exceeds cap")
+        print("[extract] STOP: estimated cost exceeds cap")
         raise SystemExit(2)
     return all_requests, mapping
 
 
 def submit(trace_dir, out_path):
     _load_dotenv()
-    client = anthropic.Anthropic(api_key=_env("ANTHROPIC_API_KEY"), timeout=300.0, max_retries=0)
-    reqs = [json.loads(l) for l in Path(out_path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    client = anthropic.Anthropic(
+        api_key=_env("ANTHROPIC_API_KEY"), timeout=300.0, max_retries=0
+    )
+    reqs = [
+        json.loads(l)
+        for l in Path(out_path).read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    ]
     print(f"[submit] submitting {len(reqs)} requests")
     batch = client.messages.batches.create(requests=reqs)
     print(f"[submit] batch id {batch.id}")
@@ -350,15 +422,26 @@ def submit(trace_dir, out_path):
             if result.type != "succeeded":
                 err = getattr(result, "error", None)
                 inner = getattr(err, "error", err)
-                failed.append((cid, result.type, getattr(inner, "type", None), str(getattr(inner, "message", ""))[:300]))
+                failed.append(
+                    (
+                        cid,
+                        result.type,
+                        getattr(inner, "type", None),
+                        str(getattr(inner, "message", ""))[:300],
+                    )
+                )
                 continue
             msg = result.message
             returned_model = getattr(msg, "model", None)
-            if not returned_model or not str(returned_model).startswith(model.split("-")[0]):
+            if not returned_model or not str(returned_model).startswith(
+                model.split("-")[0]
+            ):
                 # loose check; refine below
                 pass
             if not returned_model or not str(returned_model).startswith(model):
-                raise SystemExit(f"model mismatch for {cid}: got {returned_model!r}, expected prefix {model!r}")
+                raise SystemExit(
+                    f"model mismatch for {cid}: got {returned_model!r}, expected prefix {model!r}"
+                )
             usage = msg.usage
             total_in += getattr(usage, "input_tokens", 0)
             total_out += getattr(usage, "output_tokens", 0)
@@ -375,18 +458,35 @@ def submit(trace_dir, out_path):
                 "content": content_blocks,
             }
             f.write(json.dumps(out_obj, ensure_ascii=False) + "\n")
-    print(f"[submit] collected; failed={len(failed)} tokens_in={total_in} tokens_out={total_out}")
-    usd = total_in * (INPUT_USD_PER_MTOK / 1e6) + total_out * (OUTPUT_USD_PER_MTOK / 1e6)
+    print(
+        f"[submit] collected; failed={len(failed)} tokens_in={total_in} tokens_out={total_out}"
+    )
+    usd = total_in * (INPUT_USD_PER_MTOK / 1e6) + total_out * (
+        OUTPUT_USD_PER_MTOK / 1e6
+    )
     print(f"[submit] actual cost ${usd:.4f}")
     if failed:
         errors_path = Path(trace_dir) / "judge_errors.jsonl"
         with open(errors_path, "w", encoding="utf-8") as ef:
             for cid, rtype, etype, emsg in failed:
-                ef.write(json.dumps({"custom_id": cid, "result": rtype, "error_type": etype, "message": emsg}, ensure_ascii=False) + "\n")
+                ef.write(
+                    json.dumps(
+                        {
+                            "custom_id": cid,
+                            "result": rtype,
+                            "error_type": etype,
+                            "message": emsg,
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
         reasons = {}
         for _, rtype, etype, emsg in failed:
             reasons[(rtype, etype, emsg)] = reasons.get((rtype, etype, emsg), 0) + 1
-        for (rtype, etype, emsg), n in sorted(reasons.items(), key=lambda kv: -kv[1])[:5]:
+        for (rtype, etype, emsg), n in sorted(reasons.items(), key=lambda kv: -kv[1])[
+            :5
+        ]:
             print(f"[submit] {n} x {rtype} {etype}: {emsg}")
         print(f"[submit] errors written to {errors_path}")
 

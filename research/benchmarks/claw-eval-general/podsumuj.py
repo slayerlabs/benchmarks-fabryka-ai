@@ -1,8 +1,9 @@
-﻿"""Summarise Claw-Eval General (EN) results from saved traces.
+"""Summarise Claw-Eval General (EN) results from saved traces.
 
 Combines mock-service (30) and sandbox (53) English tasks into a single
 METHODOLOGY-format result, using judge_results.jsonl when available.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -12,7 +13,7 @@ import math
 import os
 import subprocess
 import sys
-from collections import defaultdict, OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -25,17 +26,19 @@ if __name__ == "__main__" and not sys.flags.utf8_mode:
 HERE = Path(__file__).resolve().parent
 CLAW_SRC = Path(os.environ.get("CLAW_SRC", ""))
 if not CLAW_SRC or not (CLAW_SRC / "src").is_dir():
-    sys.exit("Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/).")
+    sys.exit(
+        "Set CLAW_SRC to a local checkout of claw-eval/claw-eval (must contain src/)."
+    )
 sys.path.insert(0, str(CLAW_SRC / "src"))
 
-from claw_eval.graders.registry import get_grader  # noqa: E402
-from claw_eval.models.scoring import compute_task_score, is_pass  # noqa: E402
-from claw_eval.models.task import TaskDefinition  # noqa: E402
-from claw_eval.trace.reader import load_trace  # noqa: E402
-from claw_eval.cli import _grade_with_optional_params  # noqa: E402
+from claw_eval.cli import _grade_with_optional_params
+from claw_eval.graders.registry import get_grader
+from claw_eval.models.scoring import compute_task_score, is_pass
+from claw_eval.models.task import TaskDefinition
+from claw_eval.trace.reader import load_trace
 
 sys.path.insert(0, str(HERE))
-import grade_batches  # noqa: E402
+import grade_batches
 
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")
 
@@ -108,10 +111,11 @@ class BatchJudge:
     @staticmethod
     def _parse(text):
         import re
+
         raw = text.strip()
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
         raw = re.sub(r"\s*```$", "", raw)
-        m = re.search(r"\{.*\}", raw, re.S)
+        m = re.search(r"\{.*\}", raw, re.DOTALL)
         if m:
             raw = m.group(0)
         try:
@@ -132,31 +136,41 @@ class BatchJudge:
 
     def evaluate(self, *args, **kwargs):
         from claw_eval.graders.llm_judge import JudgeResult
+
         score, reasoning = self._parse(self._next())
         r = JudgeResult(score=score, reasoning=reasoning)
-        self._call_log.append({"method": "evaluate", "score": score, "reasoning": reasoning})
+        self._call_log.append(
+            {"method": "evaluate", "score": score, "reasoning": reasoning}
+        )
         return r
 
     def evaluate_actions(self, *args, **kwargs):
         from claw_eval.graders.llm_judge import JudgeResult
+
         score, reasoning = self._parse(self._next())
         r = JudgeResult(score=score, reasoning=reasoning)
-        self._call_log.append({"method": "evaluate_actions", "score": score, "reasoning": reasoning})
+        self._call_log.append(
+            {"method": "evaluate_actions", "score": score, "reasoning": reasoning}
+        )
         return r
 
     def evaluate_visual(self, *args, **kwargs):
         text = self._next()
         score, reasoning = self._parse(text)
         from claw_eval.graders.llm_judge import JudgeResult
+
         return JudgeResult(score=score, reasoning=reasoning)
 
     class _Resp:
         def __init__(self, text):
-            self.choices = [type("C", (), {"message": type("M", (), {"content": text})()})()]
+            self.choices = [
+                type("C", (), {"message": type("M", (), {"content": text})()})()
+            ]
 
     class _Completions:
         def __init__(self, judge):
             self.judge = judge
+
         def create(self, *a, **k):
             return BatchJudge._Resp(self.judge._next())
 
@@ -208,15 +222,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mock-dir", default=None)
     ap.add_argument("--sandbox-dir", default=None)
-    ap.add_argument("--mock-mapping", default=None,
-                    help="<requests>.mapping.json from grade_batches extract for the mock run")
-    ap.add_argument("--sandbox-mapping", default=None,
-                    help="<requests>.mapping.json from grade_batches extract for the sandbox run")
-    ap.add_argument("--allow-skips", action="store_true",
-                    help="write results even if some tasks/trials could not be graded")
+    ap.add_argument(
+        "--mock-mapping",
+        default=None,
+        help="<requests>.mapping.json from grade_batches extract for the mock run",
+    )
+    ap.add_argument(
+        "--sandbox-mapping",
+        default=None,
+        help="<requests>.mapping.json from grade_batches extract for the sandbox run",
+    )
+    ap.add_argument(
+        "--allow-skips",
+        action="store_true",
+        help="write results even if some tasks/trials could not be graded",
+    )
     ap.add_argument("--tasks-dir", default=str(CLAW_SRC / "tasks"))
     ap.add_argument("--out", default=str(HERE / "results" / "bielik-11b-v3.1.json"))
-    ap.add_argument("--out-jsonl", default=str(HERE / "results" / "bielik-11b-v3.1.jsonl.gz"))
+    ap.add_argument(
+        "--out-jsonl", default=str(HERE / "results" / "bielik-11b-v3.1.jsonl.gz")
+    )
     args = ap.parse_args()
 
     tasks_dir = Path(args.tasks_dir)
@@ -226,7 +251,10 @@ def main():
     problems = []  # (task_id, trace or None, reason) for anything not graded as expected
     judge_stats = {}
 
-    runs = [(args.mock_dir, args.mock_mapping), (args.sandbox_dir, args.sandbox_mapping)]
+    runs = [
+        (args.mock_dir, args.mock_mapping),
+        (args.sandbox_dir, args.sandbox_mapping),
+    ]
     for trace_dir, mapping_path in runs:
         if not trace_dir:
             continue
@@ -235,12 +263,14 @@ def main():
             raise SystemExit(f"trace dir not found: {trace_dir}")
         judge_results_path = trace_dir / "judge_results.jsonl"
         has_judge = judge_results_path.exists()
-        queues, matched = build_queues(trace_dir, judge_results_path,
-                                       [mapping_path] if mapping_path else [])
+        queues, matched = build_queues(
+            trace_dir, judge_results_path, [mapping_path] if mapping_path else []
+        )
         if has_judge and matched == 0:
             raise SystemExit(
                 f"{judge_results_path} exists but no judge result maps to traces in {trace_dir}; "
-                "pass the extract mapping with --mock-mapping/--sandbox-mapping")
+                "pass the extract mapping with --mock-mapping/--sandbox-mapping"
+            )
         consumed = 0
         files = collect_trace_files(trace_dir)
         groups = group_by_task(files)
@@ -255,45 +285,75 @@ def main():
             trial_scores = []
             for idx, trace_path in enumerate(traces):
                 try:
-                    start, messages, dispatches, media_events, end, audit_data = load_trace(trace_path)
-                    env_snapshot = grade_batches._load_snapshot(trace_path, task, task_dir)
+                    _start, messages, dispatches, media_events, _end, audit_data = (
+                        load_trace(trace_path)
+                    )
+                    env_snapshot = grade_batches._load_snapshot(
+                        trace_path, task, task_dir
+                    )
                 except Exception as e:
-                    problems.append((task_id, trace_path.name, f"trace load: {type(e).__name__}: {e}"))
+                    problems.append(
+                        (
+                            task_id,
+                            trace_path.name,
+                            f"trace load: {type(e).__name__}: {e}",
+                        )
+                    )
                     continue
                 queue = queues.get(norm_path(trace_path), [])
                 if has_judge:
                     judge = BatchJudge(queue)
                 else:
                     from claw_eval.graders.llm_judge import NullJudge
+
                     judge = NullJudge()
                 try:
                     scores, _ = _grade_with_optional_params(
-                        grader, messages, dispatches, task,
-                        audit_data=audit_data, judge=judge, media_events=media_events,
+                        grader,
+                        messages,
+                        dispatches,
+                        task,
+                        audit_data=audit_data,
+                        judge=judge,
+                        media_events=media_events,
                         env_snapshot=env_snapshot,
                     )
                 except Exception as e:
-                    problems.append((task_id, trace_path.name, f"grading: {type(e).__name__}: {e}"))
+                    problems.append(
+                        (task_id, trace_path.name, f"grading: {type(e).__name__}: {e}")
+                    )
                     continue
                 if has_judge:
                     consumed += judge.pos
                     if judge.pos != len(queue):
-                        problems.append((task_id, trace_path.name,
-                                         f"judge calls {judge.pos} != judge results {len(queue)}"))
+                        problems.append(
+                            (
+                                task_id,
+                                trace_path.name,
+                                f"judge calls {judge.pos} != judge results {len(queue)}",
+                            )
+                        )
                 ts = compute_task_score(scores)
                 trial_scores.append(ts)
                 all_trial_rows.append({"task_id": task_id, "trial": idx, "score": ts})
             if len(trial_scores) != 3:
-                problems.append((task_id, None, f"{len(trial_scores)} graded trials (expected 3)"))
+                problems.append(
+                    (task_id, None, f"{len(trial_scores)} graded trials (expected 3)")
+                )
             if trial_scores:
                 task_scores[task_id] = trial_scores
-        judge_stats[str(trace_dir)] = {"judge_results_matched": matched, "judge_results_used": consumed}
+        judge_stats[str(trace_dir)] = {
+            "judge_results_matched": matched,
+            "judge_results_used": consumed,
+        }
 
     for tid, tr, reason in problems:
         print(f"[problem] {tid} {tr or ''}: {reason}", file=sys.stderr)
     print(f"[judge] {json.dumps(judge_stats)}", file=sys.stderr)
     if problems and not args.allow_skips:
-        raise SystemExit(f"{len(problems)} problem(s); fix them or rerun with --allow-skips")
+        raise SystemExit(
+            f"{len(problems)} problem(s); fix them or rerun with --allow-skips"
+        )
 
     # Aggregate
     n_tasks = len(task_scores)
@@ -311,7 +371,9 @@ def main():
         se_pass3 = math.sqrt(p * (1 - p) / n_tasks) * 100.0
         mean_task_score = sum(task_means) / len(task_means) * 100.0
         if len(task_means) > 1:
-            var = sum((x * 100 - mean_task_score) ** 2 for x in task_means) / (len(task_means) - 1)
+            var = sum((x * 100 - mean_task_score) ** 2 for x in task_means) / (
+                len(task_means) - 1
+            )
             se_mean = math.sqrt(var / len(task_means))
         else:
             se_mean = 0.0
@@ -350,7 +412,9 @@ def main():
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    out_path.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
     # jsonl.gz

@@ -7,13 +7,39 @@
   "n": 83,
   "date": "2026-11-29",
   "harness": "claw-eval @ 5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7 (v1.1.0)",
-  "data": "claw-eval/Claw-Eval, split general (EN subset)",
+  "data": "claw-eval/Claw-Eval, split general (EN subset); exact dataset revision not recorded in committed artifacts",
   "settings": {
     "trials": 3,
     "temperature": 0.0,
     "temperature_note": "Deviation: generation_config.json recommends 0.3; run used 0.0 (methodology section 3). Fabryka API may not respect temperature (#372).",
     "judge": "Claude Sonnet 5.5 via Anthropic Message Batches (offline)",
-    "subset": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 25 SERP skipped"
+    "subset": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 25 SERP skipped",
+    "dtype": {
+      "unknown": "served through Fabryka AI API; provider does not expose serving precision"
+    },
+    "quantization": {
+      "unknown": "provider does not expose quantization"
+    },
+    "serving_stack": {
+      "unknown": "Fabryka AI OpenAI-compatible API; serving stack not exposed"
+    },
+    "hardware": {
+      "unknown": "provider-side hardware not exposed"
+    },
+    "concurrency": 8,
+    "chat_template": {
+      "unknown": "applied by provider/harness; not exposed in committed artifacts"
+    },
+    "system_prompt": {
+      "unknown": "claw-eval harness default system prompt; exact text not recorded in committed artifacts"
+    },
+    "output_limit": {
+      "unknown": "no explicit output-token limit recorded; bounded by 32768 context window"
+    },
+    "truncated_answers": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "stderr_method": "pass^3: sqrt(p*(1-p)/n) over 83 tasks; mean task score: cluster-robust SE over 83 tasks with 3 trials per task"
   },
   "other_metrics": {
     "mean_task_score": 32.145983935742976,

@@ -1,21 +1,20 @@
 # Harness patches (claw-eval, outside this repo)
 
 The claw-eval harness was checked out at commit
-`5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7` (v1.1.0, detached HEAD). Changes
-applied for R3 are recorded here because they cannot be committed to this repo.
+`5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7` (v1.1.0, detached HEAD). Local
+changes were needed for the offline-judge run; they are recorded here because
+the harness checkout is outside this repository.
 
 ## Problem 1 - judge loop with `--no-judge`
 
-Root cause: task graders (e.g. `T001zh_email_triage`, `T002_email_triage`) call
-`judge.client.chat.completions.create(...)` directly inside their own 30-iteration
-retry loop. With `--no-judge`, `judge` was `None`, so the first attribute access
-raised `AttributeError` and the grader retried it 30 times (~8 min/task). The
-earlier `LLMJudge`-level patch (`isinstance(exc, AttributeError): raise`) did not
-help because no `LLMJudge` instance is involved in that path.
+Root cause: task graders (for example email triage graders) call
+`judge.client.chat.completions.create(...)` directly inside their own
+30-iteration retry loop. With `--no-judge`, `judge` was `None`, so the first
+attribute access raised `AttributeError` and the grader retried it 30 times.
 
 Fix:
 - `graders/base.py`: `AbstractGrader.__init_subclass__` wraps `grade` so a
-  `None` judge is replaced by a no-op `NullJudge` (no LLM call, no sleep).
+  `None` judge is replaced by a no-op `NullJudge`.
 - `graders/llm_judge.py`: added `NullJudge` (no-op `evaluate*` and a fake
   `client` returning `"{}"`).
 - `cli.py`: `_grade_with_optional_params` also swaps `None` for `NullJudge`.
@@ -25,23 +24,21 @@ Fix:
 
 `cli.py::_save_env_snapshot` already writes `env_snapshot_full.json`;
 `grade_batches.py::_load_snapshot` reads it and re-adds `local_grader_files`
-from the task directory (matching what `cli.py` passes to
-`_grade_with_optional_params` in the sandbox path). `RecordingJudge` gained a
-fake `client` so graders that call `judge.client` directly (e.g. email triage)
-still produce a batch request instead of crashing.
+from the task directory, matching what `cli.py` passes to
+`_grade_with_optional_params` in the sandbox path. `RecordingJudge` gained a
+fake `client` so graders that call `judge.client` directly still produce a
+batch request instead of crashing.
 
 ## Files changed
 
+Harness (outside this repo):
 - `src/claw_eval/cli.py`
 - `src/claw_eval/graders/base.py`
 - `src/claw_eval/graders/llm_judge.py`
+
+In this repo:
 - `research/benchmarks/claw-eval-general/grade_batches.py`
 
-## Diff (harness)
-
-```diff
-""" + (open('/dev/null').read() if False else '') + """
-```
-
-See `git diff` in the local claw-eval checkout for the exact cli.py / base.py / llm_judge.py diff.
-The grade_batches.py diff is tracked in this repo.
+The exact harness diff was applied in the local claw-eval checkout used for the
+run and is not vendored here; this file records the patch intent and touched
+files.
