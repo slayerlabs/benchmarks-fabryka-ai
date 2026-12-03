@@ -1,0 +1,45 @@
+{
+  "benchmark": "SWE-bench Multilingual",
+  "model": "bielik-11b-v3.1",
+  "metric": "% resolved (pass@1)",
+  "score": 0.0,
+  "stderr": 0.0,
+  "n": 299,
+  "resolved": 0,
+  "wilson95_upper_pct": 1.2685,
+  "wilson95_upper_method": "95% Wilson score interval upper bound, z=1.959964",
+  "date": "2026-12-03",
+  "status": "final",
+  "harness": "harbor-framework/harbor @ v0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9), swebench_multilingual@1.0, harbor-datasets @ 61366953049fd63a7dff54f67193bf39f5d1cde6",
+  "data": "SWE-bench/SWE-bench_Multilingual, split test, 300 tasks",
+  "settings": {
+    "agent": "opencode",
+    "opencode_version": "1.19.6",
+    "trials": 1,
+    "max_tokens_turn": 8192,
+    "output_limit_tokens_per_turn": 8192,
+    "max_steps": 250,
+    "context_window": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "concurrency": 6,
+    "timeout_multiplier": 1.0,
+    "stderr_method": "binomial: 100*sqrt(p*(1-p)/n) over scored per-task 0/1 rewards",
+    "endpoint": "https://fabryka.ai/v1"
+  },
+  "unscored": [
+    {
+      "task_id": "fastlane__fastlane-19207",
+      "reason": "Both attempts ended NonZeroAgentExitCodeError because the Fabryka API returned HTTP 400 \"The model rejected this request\" for this request (out_ml_full and out_ml_retry1); API-side rejection, not a model answer."
+    }
+  ],
+  "deviations": [
+    "Context window 32768 (Bielik/Fabryka) vs full context in the LFM3-1.7B reference setting.",
+    "Output capped at 8192 tokens per turn because the context window is 32768; the LFM3 card has no separate output cap.",
+    "Harness wrapper: Harbor v0.27.0 + SWEBench adapter/dataset instead of the exact harness behind the LFM3 card.",
+    "Serving stack, precision, quantization, hardware, chat template and seed are not exposed/recorded (unknown).",
+    "The Fabryka API account header x-fabryka-account-concurrency-limit was 4 while the run used concurrency 6; excess requests were rejected and retried by OpenCode.",
+    "fastlane__fastlane-19207 is unscored after two API-side HTTP 400 rejections, so n = 299 of 300 (methodology section 8).",
+    "Not directly comparable to the LFM3-1.7B SWE-bench Multilingual 23.00 due to context/harness/serving deviations."
+  ]
+}
