@@ -16,7 +16,7 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 
 | model | how it runs | Avg@3 | stderr | n | date | status |
 |---|---|---:|---:|---:|---|---|
-| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.78 | 1.06 | 134 | 2026-11-30 | final |
+| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.85 | 1.06 | 134 | 2026-11-30 | final |
 | Slayer 1B (`slayer-1b`) | not run (context window too small) | null | null | null | 2026-11-30 | null |
 
 > Final: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
@@ -28,7 +28,7 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 - `results/bielik-11b-v3.1.jsonl.gz` - one row per task trial: `task_id`, `trial`, `score`. Trajectories/model outputs are intentionally not included; this file is the per-task/per-trial score artifact used for recomputation.
 - `results/nagrody_po_podmianie.json` - post-substitution base rewards (all 134 tasks x 3 trials).
 - `results/judge_rewards.json` - judge reward overrides for 21 LLM-judge tasks.
-- `results/substitutions.json` - for each of the 81 rerun tasks, the full-run trial the rerun replaced, with the API 503 evidence; also the 9 outage trials that were not rerun.
+- `results/substitutions.json` - for each of the 81 rerun tasks, the full-run trial the rerun replaced, with the API 503 evidence; the 9 outage trials outside that list were rerun on 2026-12-03 (`zadania_powtorka2.txt`, `rerun_job: jobs_powtorka2`).
 - `grade_liveclaw.py`, `podsumuj_liveclaw.py` - judge preparation/summary scripts (`podsumuj_liveclaw.py` produced the earlier 4.02 and does not apply the rerun mapping; `recompute_liveclaw.py` is the reference).
 - `recompute_liveclaw.py` - recomputes Avg@3 and stderr from committed artifacts.
 - `run.sh` - interface check/recompute helper; `--limit N` writes smoke output outside `results/`.
@@ -39,7 +39,7 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 python research/benchmarks/liveclaw/recompute_liveclaw.py research/benchmarks/liveclaw
 ```
 
-Expected output: `n=134 avg3=4.7845 stderr=1.0600` (and the same from `results/bielik-11b-v3.1.jsonl.gz`).
+Expected output: `n=134 avg3=4.8502 stderr=1.0648` (and the same from `results/bielik-11b-v3.1.jsonl.gz`).
 
 ## Reproduction
 

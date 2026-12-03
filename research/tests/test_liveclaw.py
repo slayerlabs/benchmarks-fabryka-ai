@@ -33,8 +33,8 @@ def test_recompute_matches_published_result():
     result = load_json("bielik-11b-v3.1.json")
     assert n == 134
     assert result["n"] == 134
-    assert abs(mean - 4.7845) < 0.0001
-    assert abs(se - 1.06) < 0.0001
+    assert abs(mean - 4.8502) < 0.0001
+    assert abs(se - 1.0648) < 0.0001
     assert abs(result["score"] - mean) < 0.0001
     assert abs(result["stderr"] - se) < 0.0001
     assert result["status"] == "final"
@@ -71,10 +71,15 @@ def test_judge_rewards_mapped_through_substitutions():
     nag = load_json("nagrody_po_podmianie.json")
     judge_raw = load_json("judge_rewards.json")
     subs = load_json("substitutions.json")
-    rerun = [line.strip() for line in (BENCH / "zadania_powtorka.txt").read_text(encoding="utf-8").splitlines()
-             if line.strip() and not line.startswith("#")]
+    def task_list(name):
+        return [line.strip() for line in (BENCH / name).read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")]
+
+    rerun, rerun2 = task_list("zadania_powtorka.txt"), task_list("zadania_powtorka2.txt")
+    assert len(rerun2) == 9 and not set(rerun) & set(rerun2)
     by_task = {s["task"]: s for s in subs["substitutions"]}
-    assert sorted(by_task) == sorted(rerun)
+    assert sorted(by_task) == sorted(rerun + rerun2)
+    assert sorted(s["task"] for s in subs["substitutions"] if s.get("rerun_job") == "jobs_powtorka2") == sorted(rerun2)
     for s in subs["substitutions"]:
         assert len(s["full_run_trials"]) == 3
         if s["replaced_trial"] is not None:
@@ -85,16 +90,18 @@ def test_judge_rewards_mapped_through_substitutions():
             counts[item["task"]] = counts.get(item["task"], 0) + 1
     assert len(counts) == 21
     four = [task for task, count in counts.items() if count == 4]
-    assert len(four) == 15
+    assert len(four) == 16  # 15 from jobs_powtorka + cross-border-data-privacy-comparison from jobs_powtorka2
     assert all(task in by_task and len(nag[task]) == 3 for task in four)
     assert all(task not in by_task for task, count in counts.items() if count == 3)
     _, _, _, per = recompute_from_artifacts()
     # judge rewards are now applied to the 15 rerun tasks (the old count rule dropped them)
     assert per["ai-copyright-international-jurisprudence"] != nag["ai-copyright-international-jurisprudence"]
-    assert len(subs["unrepeated_503_trials"]) == 9
+    assert "unrepeated_503_trials" not in subs
+    assert per["cross-border-data-privacy-comparison"] == [0.2644, 0.1484, 0.1747]
     result = load_json("bielik-11b-v3.1.json")
     assert result["other_metrics"]["score_before_judge"] == 3.51
     assert result["other_metrics"]["score_before_rerun_judge_mapping"] == 4.0247
+    assert result["other_metrics"]["score_before_second_rerun"] == 4.7845
     assert any("substitutions.json" in d for d in result["deviations"])
 
 

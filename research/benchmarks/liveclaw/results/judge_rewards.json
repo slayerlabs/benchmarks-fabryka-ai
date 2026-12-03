@@ -4801,5 +4801,133 @@
       "base_reward": null,
       "missing": []
     }
+  },
+  {
+    "task": "cross-border-data-privacy-comparison",
+    "trial_dir": "wyniki_vm3/lc_jobs_powtorka2/2026-12-03__13-02-22/cross-border-data-privacy-compar__Uq8tSAR",
+    "reward": 0.2644,
+    "detail": {
+      "kind": "report",
+      "dimension_scores": {
+        "instruction_following": 0.3,
+        "insight": 0.1812,
+        "comprehensiveness": 0.3625,
+        "readability": 0.3475
+      },
+      "missing": [],
+      "raw": {
+        "instruction_following": {
+          "scores": [
+            {
+              "criterion": "Quantitative claims cite sources or methods",
+              "score": 0.25,
+              "rationale": "The report gives numbers (€20M/4%, €746M Google, ¥120M WeChat, $75,000 per violation, Meta $650M) with no inline citations or methods. Several are wrong or invented. The €746M fine was against Amazon, not Google. The Meta $650M figure is a BIPA settlement, not CCPA. The WeChat ¥120M fine is unsupported. The generic source list does not tie any claim to a source."
+            },
+            {
+              "criterion": "Restates question and maps sections to components",
+              "score": 0.5,
+              "rationale": "The introduction briefly states the comparison and its three foci: extraterritorial scope, data transfer mechanisms, and enforcement patterns. The sections follow those three components. It does not restate the question explicitly or map sections to components, and it contains the error of calling CPRA the \"Virginia Consumer Protection Act\"."
+            },
+            {
+              "criterion": "Includes at least 15 references with URLs or DOIs",
+              "score": 0.0,
+              "rationale": "Only about 6 sources are listed. One has a URL and none has a DOI. Several are vague or fabricated, such as the \"Virginia Consumer Protection Act (CPRA)\" and the generic IDC reports. This is far below the 15 required."
+            },
+            {
+              "criterion": "Addresses all required legal regimes",
+              "score": 0.5,
+              "rationale": "GDPR, PIPL, and CCPA/CPRA are all covered. The CPRA is wrongly conflated with Virginia law, and the VCDPA is not covered correctly. No other major state laws appear, such as Colorado, Texas, or Connecticut. PIPL coverage is shallow: it omits the CAC security assessment, standard contract, and certification mechanisms. Coverage is nominal and error-ridden."
+            }
+          ]
+        },
+        "insight": {
+          "scores": [
+            {
+              "criterion": "Depth of analytical reasoning on tensions",
+              "score": 0.25,
+              "rationale": "Only a superficial nod to tensions (state security vs individual privacy, US fragmentation). It does not analyze conflicts of law, Schrems II vs. Chinese data access, or localization vs. free flow. There are also factual errors, such as 'CPRA (Virginia)' and 'WTO ruling precedents', which undermine the reasoning."
+            },
+            {
+              "criterion": "Critical evaluation of enforcement patterns",
+              "score": 0.25,
+              "rationale": "It describes enforcement by regime, but the evaluation is thin and error-ridden. The Meta $650M 'CCPA' settlement is wrong (that was BIPA), and the Google €746M fine is actually Amazon's. The claim that US laws allow private rights of action is mostly wrong. The WeChat ¥120M fine is unsupported. There is no real comparison of effectiveness, no analysis of DPA bottlenecks, and no mention of the Didi fine or the CPPA/AG actions such as Sephora."
+            },
+            {
+              "criterion": "Interpretive nuance on ambiguity",
+              "score": 0.25,
+              "rationale": "It says PIPL's extraterritorial reach is 'less explicitly stated', which is wrong because Article 3 is explicit. It does not discuss ambiguities such as the 'targeting' test, the definition of 'important data', or CCPA's treatment of transfers. It shows little nuance and some misinterpretation."
+            },
+            {
+              "criterion": "Proposes a novel analytical framework or taxonomy",
+              "score": 0.25,
+              "rationale": "There is no real novel framework. The only structure is a basic comparison table with labels like 'Universal applicability' and 'Proactive regulation', which are not an analytical taxonomy."
+            },
+            {
+              "criterion": "Provides quantitative estimates with confidence ranges",
+              "score": 0.0,
+              "rationale": "It gives only a few scattered figures (fines up to €20M/4%, $75,000, and some settlements), several of them inaccurate. It offers no estimates with confidence ranges or uncertainty quantification."
+            }
+          ]
+        },
+        "comprehensiveness": {
+          "scores": [
+            {
+              "criterion": "Coverage of three target regulatory regimes",
+              "score": 0.5,
+              "rationale": "All three regimes are touched, but the report contains serious errors. It calls CPRA a Virginia law (CPRA is a California amendment; Virginia's law is the VCDPA) and cites a nonexistent 'Virginia Consumer Protection Act (CPRA)'. GDPR's Art. 3 territorial scope is conflated with Art. 2. PIPL is described as mainly domestic. Other US state laws (Colorado, Texas, Connecticut) are absent, and the CCPA/CPRA rights and thresholds are thin. Coverage exists but is shallow and unreliable."
+            },
+            {
+              "criterion": "Coverage of cross-border transfer mechanisms",
+              "score": 0.5,
+              "rationale": "GDPR is handled adequately in a single line (SCCs, BCRs, adequacy), but with no mention of Schrems II, the EU-US Data Privacy Framework, Art. 49 derogations, or transfer impact assessments. PIPL is described inaccurately as 'contractual agreements with Chinese authorities'. The report omits the CAC security assessment, standard contract, certification, and the 2024 relaxation rules. The US claim that CCPA/CPRA regulate transfers with explicit consent is largely wrong; the US has no transfer regime, and the DOJ bulk data rule is not mentioned. Coverage is thin and partly incorrect."
+            },
+            {
+              "criterion": "Coverage of enforcement institutions and patterns",
+              "score": 0.5,
+              "rationale": "The report names the DPAs and EDPB for the GDPR, the CAC and Ministry of Public Security for PIPL, and describes US enforcement as fragmented. It mentions the fine maximums (€20M/4%). However, it omits the CPPA and California AG roles, the one-stop-shop mechanism, and PIPL's penalty structure. Claims such as a CCPA private right of action broadly and Virginia allowing private suits are wrong (CCPA's private right is limited to data breaches; Virginia has none). The overview is superficial and error-prone."
+            },
+            {
+              "criterion": "Coverage of specific enforcement actions and fines",
+              "score": 0.25,
+              "rationale": "Several examples are given but most are wrong or unverifiable. The €746M fine was against Amazon (Luxembourg), not Google. The 'WeChat fined ¥120M' claim is dubious. The 'Meta $650M CCPA settlement' is incorrect (the $650M figure was an Illinois BIPA Facebook settlement). Real cases are missing: Meta €1.2B, Didi ¥8.026B, Sephora $1.2M, and Google/CNIL. The enforcement examples are mostly fabricated or misattributed."
+            },
+            {
+              "criterion": "Coverage of data localization requirements",
+              "score": 0.25,
+              "rationale": "The report mentions localization only vaguely for PIPL (state interests, national security) and says almost nothing about the CIIO and volume-threshold localization rules, the Data Security Law, or the CSL. It does not mention that the GDPR has no localization mandate or that US state laws lack one. The treatment is vague and incomplete, with no accurate detail."
+            }
+          ]
+        },
+        "readability": {
+          "scores": [
+            {
+              "criterion": "Clarity and precision of language",
+              "score": 0.25,
+              "rationale": "The prose is readable at the sentence level but imprecise and often wrong. CPRA is called the 'Virginia Consumer Protection Act', when it is California's amendment to the CCPA. GDPR's scope is described as 'processing citizens' data within the EU boundary'. Phrases such as 'Proactive regulation', 'WTO ruling precedents' and 'Universal applicability' are vague or meaningless. Statutory citations like 'Article 1799.100(c)' and 'Article 2.2-407(B)' are misleading. The vagueness and errors undermine clarity."
+            },
+            {
+              "criterion": "Logical organization and flow",
+              "score": 0.5,
+              "rationale": "The top-level structure is sensible: introduction, frameworks, extraterritorial scope, transfers, enforcement, analysis and sources. This follows the research question. However, the 'Theoretical Frameworks' section duplicates the extraterritorial content that comes next. The treatment is also uneven across jurisdictions, and the Virginia/CPRA confusion disrupts the logic of the US sections. The skeleton is fine but thin."
+            },
+            {
+              "criterion": "Paragraph coherence and transitions",
+              "score": 0.25,
+              "rationale": "Paragraphs are short and generally stay on a single topic. There are almost no transitions between sections. Several paragraphs contradict themselves or are internally incoherent, for example the claim that enforcement is 'private attorney general-led' while Virginia has no private right of action. The critical analysis is a list of assertions rather than connected reasoning."
+            },
+            {
+              "criterion": "Formatting and visual hierarchy",
+              "score": 0.5,
+              "rationale": "The report uses proper markdown headers, subsections, a table and a source list, so the hierarchy is clear. The formatting is fairly minimal. There are no bullet lists in the body, and the Sources section is partly generic with a single URL. The visual hierarchy is adequate but basic."
+            },
+            {
+              "criterion": "Structured comparison tables included",
+              "score": 0.25,
+              "rationale": "There is only one table, covering extraterritorial scope. It is poorly constructed and contains inaccurate entries, and it treats CPRA as a separate Virginia law. Data transfers and enforcement, which are core comparison dimensions, are given as prose only, with no tables. This falls well short of a thorough set of structured comparisons."
+            }
+          ]
+        }
+      }
+    }
   }
 ]

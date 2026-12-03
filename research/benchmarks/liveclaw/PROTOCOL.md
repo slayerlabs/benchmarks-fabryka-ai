@@ -86,11 +86,15 @@ the rerun and applies the judge rewards to those 3 trials. For 1 of the 15 judge
 (`email-reply-context-shift`) the replaced trial is not identifiable, but all 4 judge
 rewards are 0 there, so the choice cannot change the score (recompute asserts this).
 Verifier rewards are identical across the trials of these tasks, so
-`nagrody_po_podmianie.json` was already correct. Corrected score: 4.7845 (stderr 1.0600).
+`nagrody_po_podmianie.json` was already correct. Score after this mapping: 4.7845 (stderr 1.0600).
 
 9 trials outside the rerun list also hit the 503 outage (2026-11-29 20:30-20:31 and
-21:14-21:15) and were not rerun (listed under `unrepeated_503_trials`). They are scored
-as stored (0); these 9 tasks score 0 in their other trials as well.
+21:14-21:15). They were rerun on 2026-12-03 with the same harness and settings
+(`zadania_powtorka2.txt`, job `jobs_powtorka2`; no 503 in the reruns) and substituted the
+same way (entries with `rerun_job: jobs_powtorka2` in `results/substitutions.json`).
+Verifier reward is 0 in all 9 reruns, as before. The rerun of the report task
+`cross-border-data-privacy-comparison` was graded by the same judge (Claude Sonnet 5.5,
+Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (stderr 1.0648).
 
 ## Deviations
 
@@ -101,8 +105,9 @@ as stored (0); these 9 tasks score 0 in their other trials as well.
 - 81 tasks had outage-window trials replaced by reruns (`zadania_powtorka.txt`,
   `results/nagrody_po_podmianie.json`).
 - Score corrected from 4.0247 to 4.7845 on 2026-12-02 after mapping rerun trials to
-  judge rewards (`results/substitutions.json`); 9 outage trials outside the rerun list
-  were not rerun and are scored 0.
+  judge rewards (`results/substitutions.json`).
+- Score corrected from 4.7845 to 4.8502 on 2026-12-03 after rerunning the 9 outage
+  trials outside the first rerun list (`zadania_powtorka2.txt`).
 - Some runtime/settings fields are unknown in committed artifacts; recorded as unknown
   in `results/bielik-11b-v3.1.json`.
 - Result is not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge,

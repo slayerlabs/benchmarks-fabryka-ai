@@ -1,5 +1,5 @@
 {
- "description": "Full-run trial replaced by each re-run trial (jobs_powtorka). Evidence: the replaced full-run trial's agent/openclaw.txt contains the API outage message '503 bielik-11b-v3.1 is temporarily unavailable'. Used by recompute_liveclaw.py to apply LLM-judge rewards to the stored trials.",
+ "description": "Full-run trial replaced by each re-run trial (jobs_powtorka). Evidence: the replaced full-run trial's agent/openclaw.txt contains the API outage message '503 bielik-11b-v3.1 is temporarily unavailable'. Used by recompute_liveclaw.py to apply LLM-judge rewards to the stored trials. The 9 outage trials outside the first rerun list were rerun on 2026-12-03 (rerun_job jobs_powtorka2); verifier reward 0 in all 9 (unchanged), judge reward for cross-border-data-privacy-comparison 0.2644.",
  "evidence_pattern": "503[^\\n]{0,80}temporarily unavailable",
  "substitutions": [
   {
@@ -1046,53 +1046,132 @@
     "workspace-task-record-batch__E83jxJn"
    ],
    "replaced_trial": "workspace-task-record-batch__E83jxJn"
-  }
- ],
- "unrepeated_503_trials": [
+  },
   {
    "task": "cross-border-data-privacy-comparison",
-   "trial": "cross-border-data-privacy-compar__BHLfYqD",
-   "start": "2026-11-29T21:15:05.458868Z"
+   "rerun_trial": "cross-border-data-privacy-compar__Uq8tSAR",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "cross-border-data-privacy-compar__BHLfYqD",
+    "cross-border-data-privacy-compar__VgRuAYQ",
+    "cross-border-data-privacy-compar__VpXNXVU"
+   ],
+   "full_run_trials_with_503": [
+    "cross-border-data-privacy-compar__BHLfYqD"
+   ],
+   "replaced_trial": "cross-border-data-privacy-compar__BHLfYqD"
   },
   {
    "task": "db-corruption-multi-recovery",
-   "trial": "db-corruption-multi-recovery__YXWDz8y",
-   "start": "2026-11-29T21:14:57.050517Z"
+   "rerun_trial": "db-corruption-multi-recovery__4TLNHZF",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "db-corruption-multi-recovery__LD4J2Cs",
+    "db-corruption-multi-recovery__YXWDz8y",
+    "db-corruption-multi-recovery__unSTPTS"
+   ],
+   "full_run_trials_with_503": [
+    "db-corruption-multi-recovery__YXWDz8y"
+   ],
+   "replaced_trial": "db-corruption-multi-recovery__YXWDz8y"
   },
   {
    "task": "email-sending-verify",
-   "trial": "email-sending-verify__wA5eZHd",
-   "start": "2026-11-29T21:15:10.211906Z"
+   "rerun_trial": "email-sending-verify__9bUqbXe",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "email-sending-verify__8UZtGVf",
+    "email-sending-verify__DXRUKp6",
+    "email-sending-verify__wA5eZHd"
+   ],
+   "full_run_trials_with_503": [
+    "email-sending-verify__wA5eZHd"
+   ],
+   "replaced_trial": "email-sending-verify__wA5eZHd"
   },
   {
    "task": "flight-booking",
-   "trial": "flight-booking__pSfWczZ",
-   "start": "2026-11-29T20:30:46.015578Z"
+   "rerun_trial": "flight-booking__E4hjEt2",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "flight-booking__7gVkaRF",
+    "flight-booking__PdHEHFV",
+    "flight-booking__pSfWczZ"
+   ],
+   "full_run_trials_with_503": [
+    "flight-booking__pSfWczZ"
+   ],
+   "replaced_trial": "flight-booking__pSfWczZ"
   },
   {
    "task": "grpc-service-crash-diagnosis",
-   "trial": "grpc-service-crash-diagnosis__c33Afkt",
-   "start": "2026-11-29T20:30:49.478499Z"
+   "rerun_trial": "grpc-service-crash-diagnosis__jgjyeKo",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "grpc-service-crash-diagnosis__PHRpa8f",
+    "grpc-service-crash-diagnosis__c33Afkt",
+    "grpc-service-crash-diagnosis__dofmA6y"
+   ],
+   "full_run_trials_with_503": [
+    "grpc-service-crash-diagnosis__c33Afkt"
+   ],
+   "replaced_trial": "grpc-service-crash-diagnosis__c33Afkt"
   },
   {
    "task": "interview-slot-verify",
-   "trial": "interview-slot-verify__725Tw6q",
-   "start": "2026-11-29T20:31:07.199574Z"
+   "rerun_trial": "interview-slot-verify__FcG8ZQw",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "interview-slot-verify__725Tw6q",
+    "interview-slot-verify__D9KZnDC",
+    "interview-slot-verify__U833TFq"
+   ],
+   "full_run_trials_with_503": [
+    "interview-slot-verify__725Tw6q"
+   ],
+   "replaced_trial": "interview-slot-verify__725Tw6q"
   },
   {
    "task": "sticker-store-acquire",
-   "trial": "sticker-store-acquire__26eXaw4",
-   "start": "2026-11-29T20:31:03.073670Z"
+   "rerun_trial": "sticker-store-acquire__k7Kgikw",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "sticker-store-acquire__26eXaw4",
+    "sticker-store-acquire__5uFbjHS",
+    "sticker-store-acquire__UtJ8vag"
+   ],
+   "full_run_trials_with_503": [
+    "sticker-store-acquire__26eXaw4"
+   ],
+   "replaced_trial": "sticker-store-acquire__26eXaw4"
   },
   {
    "task": "tls-cert-rotation-sla",
-   "trial": "tls-cert-rotation-sla__LZhXHbs",
-   "start": "2026-11-29T21:14:57.278060Z"
+   "rerun_trial": "tls-cert-rotation-sla__fHetMVf",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "tls-cert-rotation-sla__LZhXHbs",
+    "tls-cert-rotation-sla__kNHQYKJ",
+    "tls-cert-rotation-sla__ye4nbmf"
+   ],
+   "full_run_trials_with_503": [
+    "tls-cert-rotation-sla__LZhXHbs"
+   ],
+   "replaced_trial": "tls-cert-rotation-sla__LZhXHbs"
   },
   {
    "task": "vue-fix-rebreak",
-   "trial": "vue-fix-rebreak__xi7wizZ",
-   "start": "2026-11-29T20:31:09.294644Z"
+   "rerun_trial": "vue-fix-rebreak__HM62dmm",
+   "rerun_job": "jobs_powtorka2",
+   "full_run_trials": [
+    "vue-fix-rebreak__ofeHLSY",
+    "vue-fix-rebreak__tUhKdZR",
+    "vue-fix-rebreak__xi7wizZ"
+   ],
+   "full_run_trials_with_503": [
+    "vue-fix-rebreak__xi7wizZ"
+   ],
+   "replaced_trial": "vue-fix-rebreak__xi7wizZ"
   }
  ]
 }
