@@ -55,7 +55,7 @@ come from `analyze_trajectories.py` on `out_ml_full` (300 trials, 0 resolved):
 | mean tool calls | 0.25 |
 | total tool calls | 75 |
 | total input tokens | 3,558,852 |
-| total output tokens | 113,624 |
+| total output tokens | 113,624 | <!-- liczba-spoza-wynikow: token count with thousands separator, not a score -->
 | total cache tokens | 3,230,384 |
 
 Tool calls that did occur: `bash` 20, `glob` 16, `read` 14, `task` 11, `grep` 9,
