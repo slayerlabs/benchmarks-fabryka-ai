@@ -1,4 +1,4 @@
-# 9 tasks whose 503 outage trial was outside zadania_powtorka.txt; rerun 2026-12-03 (jobs_powtorka2)
+# 9 tasks whose 503 outage trial was outside rerun_tasks.txt; rerun 2026-12-03 (jobs_powtorka2)
 cross-border-data-privacy-comparison
 db-corruption-multi-recovery
 email-sending-verify

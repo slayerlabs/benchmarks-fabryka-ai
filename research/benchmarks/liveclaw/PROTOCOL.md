@@ -62,20 +62,21 @@ It follows [`benchmarks/docs/methodology.md`](../../../benchmarks/docs/methodolo
 
 ## API outage rerun / substitution
 
-Fabryka.ai had outage windows during the full run. 81 tasks listed in
-`zadania_powtorka.txt` were rerun. Trials affected by outage windows were substituted
+Fabryka.ai had outage windows during the full run (job `jobs_pelny`). 81 tasks listed in
+`rerun_tasks.txt` were rerun (job `jobs_powtorka`). Trials affected by outage windows were substituted
 with rerun trials from `jobs_powtorka`; the base rewards file used for the current
-summary is `results/nagrody_po_podmianie.json` (post-substitution). The substitution is
+summary is `results/rewards_after_substitution.json` (post-substitution). The substitution is
 documented as a deviation because it changes trial provenance; the intent is to remove
 infrastructure-caused failures, not to improve model answers.
 
 ## Judge rewards and rerun trials
 
-`results/judge_rewards.json` contains 78 entries for 21 tasks. For 15 of those tasks
-(all also in `zadania_powtorka.txt`) there are 4 entries: the judge graded all 3 trials
-from `jobs_pelny` and the rerun trial from `jobs_powtorka`. Only 3 trials are stored per
-task, and the first summary (`podsumuj_liveclaw.py`) applied judge rewards only when the
-entry count was 3. For these 15 tasks the judge rewards were dropped and the verifier
+`results/judge_rewards.json` contains 79 entries for 21 tasks. For 16 of those tasks there
+are 4 entries: 15 tasks in `rerun_tasks.txt`, where the judge graded all 3 trials from
+`jobs_pelny` and the rerun trial from `jobs_powtorka`, and
+`cross-border-data-privacy-comparison` from the second rerun (below). Only 3 trials are stored per
+task, and the first summary script (since removed) applied judge rewards only when the
+entry count was 3. For the 15 tasks the judge rewards were dropped and the verifier
 rewards (mostly 0) were kept, which gave 4.0247.
 
 `results/substitutions.json` records which full-run trial each rerun replaced. The
@@ -86,11 +87,11 @@ the rerun and applies the judge rewards to those 3 trials. For 1 of the 15 judge
 (`email-reply-context-shift`) the replaced trial is not identifiable, but all 4 judge
 rewards are 0 there, so the choice cannot change the score (recompute asserts this).
 Verifier rewards are identical across the trials of these tasks, so
-`nagrody_po_podmianie.json` was already correct. Score after this mapping: 4.7845 (stderr 1.0600).
+`rewards_after_substitution.json` was already correct. Score after this mapping: 4.7845 (stderr 1.0600).
 
 9 trials outside the rerun list also hit the 503 outage (2026-11-29 20:30-20:31 and
 21:14-21:15). They were rerun on 2026-12-03 with the same harness and settings
-(`zadania_powtorka2.txt`, job `jobs_powtorka2`; no 503 in the reruns) and substituted the
+(`rerun_tasks_2.txt`, job `jobs_powtorka2`; no 503 in the reruns) and substituted the
 same way (entries with `rerun_job: jobs_powtorka2` in `results/substitutions.json`).
 Verifier reward is 0 in all 9 reruns, as before. The rerun of the report task
 `cross-border-data-privacy-comparison` was graded by the same judge (Claude Sonnet 5.5,
@@ -102,12 +103,12 @@ Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (std
 - Context: 32768 (Bielik/Fabryka) vs 256k in LFM3 reference setting.
 - Decoding/runtime details may differ from LFM3 card defaults where constrained by
   Fabryka/OpenClaw/Harbor runtime; max tokens/turn pinned to 8192 as in card.
-- 81 tasks had outage-window trials replaced by reruns (`zadania_powtorka.txt`,
-  `results/nagrody_po_podmianie.json`).
+- 90 tasks had outage-window trials replaced by reruns (`rerun_tasks.txt`, `rerun_tasks_2.txt`,
+  `results/rewards_after_substitution.json`).
 - Score corrected from 4.0247 to 4.7845 on 2026-12-02 after mapping rerun trials to
   judge rewards (`results/substitutions.json`).
 - Score corrected from 4.7845 to 4.8502 on 2026-12-03 after rerunning the 9 outage
-  trials outside the first rerun list (`zadania_powtorka2.txt`).
+  trials outside the first rerun list (`rerun_tasks_2.txt`).
 - Some runtime/settings fields are unknown in committed artifacts; recorded as unknown
   in `results/bielik-11b-v3.1.json`.
 - Result is not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge,
@@ -116,14 +117,14 @@ Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (std
 ## Artifacts
 
 - `grade_liveclaw.py` - prepare/apply LLM-judge batch requests.
-- `podsumuj_liveclaw.py` - compute Avg@3/SE summary from reward JSON.
+- `rerun_tasks_2.txt` - 9 task ids of the second rerun (2026-12-03).
 - `recompute_liveclaw.py` - recompute Avg@3/SE from committed artifacts.
 - `vm_setup.sh` - VM bootstrap (Docker, node, bun, uv, LiveClawBench clone/build).
-- `zadania_powtorka.txt` - 81 rerun/substitution task ids.
+- `rerun_tasks.txt` - 81 rerun/substitution task ids.
 - `results/substitutions.json` - replaced full-run trial per rerun task, with evidence.
 - `results/bielik-11b-v3.1.json` - METHODOLOGY-format result (final, judge applied).
 - `results/bielik-11b-v3.1.jsonl.gz` - per-task, per-trial scores (134 tasks x 3 trials).
-- `results/nagrody_po_podmianie.json` - post-substitution base rewards.
+- `results/rewards_after_substitution.json` - post-substitution verifier rewards.
 - `results/judge_rewards.json` - judge overrides for 21 LLM-judge tasks.
 
 ## Security / privacy

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# LiveClaw na VM (dyrygent 29.11): Docker, node, bun, uv, repo w przypiętej rewizji, budowa obrazów.
-# Bez kluczy na dysku VM. Log: /root/setup.log, status: /root/SETUP_STATUS
+# LiveClaw on the VM (run of 2026-11-29): Docker, node, bun, uv, harness at the pinned revision, image build.
+# No keys on the VM disk. Log: /root/setup.log, status: /root/SETUP_STATUS
 set -uo pipefail
 exec > >(tee -a /root/setup.log) 2>&1
 echo START > /root/SETUP_STATUS

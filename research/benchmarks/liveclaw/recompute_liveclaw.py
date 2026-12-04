@@ -1,10 +1,10 @@
 """Recompute the LiveClawBench Avg@3 for bielik-11b-v3.1 from the committed artifacts.
 
 Inputs (results/):
-  nagrody_po_podmianie.json  verifier rewards per task (3 stored trials, re-runs already substituted)
-  judge_rewards.json         LLM-judge rewards for the 21 judge-scored tasks; for re-run tasks it holds
-                             the 3 full-run trials and the re-run trial (4 entries)
-  substitutions.json         which full-run trial each re-run trial replaced (evidence: API 503 in the log)
+  rewards_after_substitution.json  verifier rewards per task (3 stored trials, re-runs already substituted)
+  judge_rewards.json               LLM-judge rewards for the 21 judge-scored tasks; for re-run tasks it holds
+                                   the 3 full-run trials and the re-run trial (4 entries)
+  substitutions.json               which full-run trial each re-run trial replaced (evidence: API 503 in the log)
 
 Usage: python recompute_liveclaw.py <liveclaw dir> [--write]
   --write regenerates results/bielik-11b-v3.1.jsonl.gz from the recomputed per-trial scores.
@@ -20,7 +20,7 @@ from pathlib import Path
 def stored_trials(base):
     """Per-task list of the 3 stored trial scores, with judge rewards applied per substitutions.json."""
     res = Path(base) / "results"
-    nag = json.loads((res / "nagrody_po_podmianie.json").read_text(encoding="utf-8"))
+    nag = json.loads((res / "rewards_after_substitution.json").read_text(encoding="utf-8"))
     judge_raw = json.loads((res / "judge_rewards.json").read_text(encoding="utf-8"))
     subs = json.loads((res / "substitutions.json").read_text(encoding="utf-8"))["substitutions"]
     subs = {s["task"]: s for s in subs}

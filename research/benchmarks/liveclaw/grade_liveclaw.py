@@ -31,7 +31,7 @@ LLM_JUDGE_TASKS = sorted([
     p.parent.parent.name for p in TASKS_DIR.glob("*/tests/llm_judge.py")
 ]) if TASKS_DIR.exists() else []
 
-JUDGE_MODEL_DEFAULT = os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")  # jak w Claw-Eval #283
+JUDGE_MODEL_DEFAULT = os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")  # as in Claw-Eval #283
 # Anthropic batch pricing (USD/MTok) - Sonnet 4.5 batch: $1.5/$7.5; allow override.
 INPUT_USD_PER_MTOK = float(os.environ.get("JUDGE_BATCH_INPUT_USD_PER_MTOK", "1.5"))
 OUTPUT_USD_PER_MTOK = float(os.environ.get("JUDGE_BATCH_OUTPUT_USD_PER_MTOK", "7.5"))
@@ -576,6 +576,9 @@ def cmd_apply(args):
         by_trial.setdefault(td, []).append((cid, meta))
 
     updates = []
+    # A missing or unparsable judge result is a judge failure, not a zero score: the official
+    # llm_judge.py retries it, so here it must be resubmitted (methodology: failures never count as 0).
+    failed = []
     for td, items in by_trial.items():
         task = items[0][1]['task']
         kind = items[0][1]['kind']
@@ -587,14 +590,20 @@ def cmd_apply(args):
             else:
                 dim_payloads = {}
                 missing = []
+                criteria_by_dim = (load_json(TASKS_DIR / task / 'tests' / 'rubric.json') or {}).get('criteria', {})
                 for cid, meta in items:
                     dim = meta.get('dimension')
                     res = results.get(cid)
                     if not res:
                         missing.append(cid)
+                        failed.append(cid)
                         continue
                     text = _extract_text_from_content(res.get('content'))
                     payload = parse_json_blob(text)
+                    scores = payload.get('scores') if isinstance(payload, dict) else None
+                    named = {s.get('criterion') for s in scores if isinstance(s, dict)} if isinstance(scores, list) else set()
+                    if not isinstance(scores, list) or any(c.get('criterion') not in named for c in criteria_by_dim.get(dim, [])):
+                        failed.append(cid)
                     dim_payloads[dim] = payload if isinstance(payload, dict) else {}
                 reward, dim_scores, raw = score_report_from_judge_results(TASKS_DIR / task, dim_payloads)
                 detail = {'kind': 'report', 'dimension_scores': dim_scores, 'missing': missing, 'raw': raw}
@@ -603,6 +612,8 @@ def cmd_apply(args):
             res = results.get(cid)
             text = _extract_text_from_content((res or {}).get('content'))
             payload = parse_json_blob(text) or {}
+            if not res or not payload:
+                failed.append(cid)
             rubric = load_json(TASKS_DIR / task / 'tests' / 'rubric.json') or {}
             # base: exported verifier reward.json has structural dims + judge_failed
             ver = load_json(trial_dir / 'verifier' / 'reward.json') or {}
@@ -633,6 +644,9 @@ def cmd_apply(args):
             continue
         updates.append({'task': task, 'trial_dir': td, 'reward': reward, 'detail': detail})
 
+    if failed:
+        raise SystemExit(f'judge result missing or unparsable for {len(failed)} request(s), resubmit them: '
+                         + ', '.join(sorted(failed)))
     out = Path(args.out)
     out.write_text(json.dumps(updates, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f'WROTE {out} updates={len(updates)}')

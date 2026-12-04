@@ -17,19 +17,20 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 | model | how it runs | Avg@3 | stderr | n | date | status |
 |---|---|---:|---:|---:|---|---|
 | Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.85 | 1.06 | 134 | 2026-11-30 | final |
-| Slayer 1B (`slayer-1b`) | not run (context window too small) | null | null | null | 2026-11-30 | null |
+| Slayer 1B (`slayer-1b`) | cannot run (4096-token context window) | null | null | null | 2026-11-30 | null |
 
 > Final: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
 > Corrected 2026-12-02 from 4.02: judge rewards for 15 rerun tasks are now mapped to the stored trials via `results/substitutions.json` (see `PROTOCOL.md`, "Judge rewards and rerun trials").
+> Corrected 2026-12-03 from 4.78: the 9 outage trials outside the first rerun list were rerun (`rerun_tasks_2.txt`) and substituted the same way.
 
 ## Artifacts
 
 - `results/bielik-11b-v3.1.json` - METHODOLOGY-format result.
 - `results/bielik-11b-v3.1.jsonl.gz` - one row per task trial: `task_id`, `trial`, `score`. Trajectories/model outputs are intentionally not included; this file is the per-task/per-trial score artifact used for recomputation.
-- `results/nagrody_po_podmianie.json` - post-substitution base rewards (all 134 tasks x 3 trials).
+- `results/rewards_after_substitution.json` - post-substitution verifier rewards (all 134 tasks x 3 trials).
 - `results/judge_rewards.json` - judge reward overrides for 21 LLM-judge tasks.
-- `results/substitutions.json` - for each of the 81 rerun tasks, the full-run trial the rerun replaced, with the API 503 evidence; the 9 outage trials outside that list were rerun on 2026-12-03 (`zadania_powtorka2.txt`, `rerun_job: jobs_powtorka2`).
-- `grade_liveclaw.py`, `podsumuj_liveclaw.py` - judge preparation/summary scripts (`podsumuj_liveclaw.py` produced the earlier 4.02 and does not apply the rerun mapping; `recompute_liveclaw.py` is the reference).
+- `results/substitutions.json` - for each of the 90 rerun tasks (81 in `rerun_tasks.txt`, 9 in `rerun_tasks_2.txt`), the full-run trial the rerun replaced, with the API 503 evidence; the second rerun (2026-12-03) has `rerun_job: jobs_powtorka2`.
+- `grade_liveclaw.py` - prepares the LLM-judge batch requests and applies the judge results.
 - `recompute_liveclaw.py` - recomputes Avg@3 and stderr from committed artifacts.
 - `run.sh` - interface check/recompute helper; `--limit N` writes smoke output outside `results/`.
 
@@ -64,6 +65,6 @@ so the earlier "no tool-calling/chat-template support" reason is no longer curre
 ## Deviations
 
 See `PROTOCOL.md`. Main deviations: Claude Sonnet 5.5 judge via Anthropic Batches instead
-of official DeepSeek-V3.2; model context 32768 vs 256k reference; 81 tasks had outage-window
-trials rerun/substituted (substitution list in `zadania_powtorka.txt`); some runtime
+of official DeepSeek-V3.2; model context 32768 vs 256k reference; 90 tasks had outage-window
+trials rerun/substituted (`rerun_tasks.txt`, `rerun_tasks_2.txt`); some runtime
 settings were not recorded in committed artifacts and are marked unknown in result JSON.

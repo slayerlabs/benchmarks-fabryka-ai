@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 judge_requests_liveclaw.jsonl
 judge_batch_out/
-results_liveclaw_summary.json
+out/
