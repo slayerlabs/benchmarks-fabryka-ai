@@ -1,0 +1,39 @@
+{
+  "benchmark": "LiveClawBench",
+  "model": "slayer-1b",
+  "metric": "Avg@3",
+  "score": null,
+  "stderr": null,
+  "n": null,
+  "date": "2026-11-30",
+  "status": "null",
+  "harness": "Mosi-AI/LiveClawBench @ 303dc77ea8d8b6c5b6fc561348b24d13f0c4e448 (liveclawbench@0.2.0)",
+  "data": "Mosi-AI/LiveClawBench, 134 tasks (53 easy / 58 medium / 23 hard)",
+  "settings": {
+    "agent": "openclaw",
+    "trials": {
+      "unknown": "not run; benchmark requires 3 trials when executed"
+    },
+    "max_tokens_turn": {
+      "unknown": "not run"
+    },
+    "context_window": 4096,
+    "dtype": {
+      "unknown": "not run"
+    },
+    "serving_stack": {
+      "unknown": "not run"
+    },
+    "hardware": {
+      "unknown": "not run"
+    },
+    "chat_template": {
+      "unknown": "not run; SlayerLab/Slayer1B-1.09-Instruct-26.11 has ChatML tool-calling support, but benchmark was not run due context window"
+    },
+    "reason": "Context window 4096 tokens is below LiveClaw task requirements; benchmark not cut down to fit (methodology.md section 8)."
+  },
+  "deviations": [
+    "Not run as score:null because Slayer 1B context window (4096 tokens) is below LiveClaw task requirements; benchmark not cut down to fit. See benchmarks/docs/methodology.md, section 8."
+  ],
+  "reason": "Context window 4096 tokens is below LiveClaw task requirements; benchmark not cut down to fit (methodology.md section 8)."
+}

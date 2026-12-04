@@ -1,0 +1,77 @@
+{
+  "benchmark": "LiveClawBench",
+  "model": "bielik-11b-v3.1",
+  "metric": "Avg@3",
+  "score": 4.8502,
+  "stderr": 1.0648,
+  "n": 134,
+  "date": "2026-11-30",
+  "status": "final",
+  "harness": "Mosi-AI/LiveClawBench @ 303dc77ea8d8b6c5b6fc561348b24d13f0c4e448 (liveclawbench@0.2.0)",
+  "data": "Mosi-AI/LiveClawBench, 134 tasks (53 easy / 58 medium / 23 hard)",
+  "settings": {
+    "agent": "openclaw",
+    "trials": 3,
+    "max_tokens_turn": 8192,
+    "context_window": 32768,
+    "temperature": {
+      "unknown": "Fabryka/OpenClaw runtime did not record temperature; not in committed artifacts"
+    },
+    "top_p": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "top_k": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "dtype": {
+      "unknown": "served through Fabryka API; provider does not expose serving precision"
+    },
+    "quantization": {
+      "unknown": "served through Fabryka API; provider does not expose quantization"
+    },
+    "serving_stack": {
+      "unknown": "Fabryka AI OpenAI-compatible API behind OpenClaw/Harbor; version not recorded"
+    },
+    "hardware": {
+      "unknown": "rented VM for Harbor/OpenClaw containers; API-side hardware not exposed"
+    },
+    "concurrency": {
+      "unknown": "Harbor/OpenClaw trial concurrency not recorded in committed artifacts"
+    },
+    "chat_template": {
+      "unknown": "applied by OpenClaw/agent runtime; template not recorded"
+    },
+    "system_prompt": {
+      "unknown": "agent/runtime system prompt not recorded in committed artifacts"
+    },
+    "reasoning_mode": {
+      "unknown": "no reasoning setting recorded in committed artifacts"
+    },
+    "seed": {
+      "unknown": "not recorded; 3 independent trials per task"
+    },
+    "output_limit_tokens_per_turn": 8192,
+    "truncated_answers": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "stderr_method": "standard error over 134 per-task Avg@3 values on 0-100 scale: sqrt(sum((x_i-mean)^2)/(n*(n-1)))",
+    "timeout_multiplier": 2.0,
+    "endpoint": "https://fabryka.ai/v1"
+  },
+  "other_metrics": {
+    "score_scale": "0-100",
+    "score_before_judge": 3.51,
+    "score_before_rerun_judge_mapping": 4.0247,
+    "score_before_second_rerun": 4.7845
+  },
+  "deviations": [
+    "Judge: Claude Sonnet 5.5 via Anthropic Message Batches instead of official DeepSeek-V3.2.",
+    "Context window 32768 (Fabryka Bielik) vs 256k in LFM3 reference setting.",
+    "81 tasks had outage-window trials replaced by reruns from jobs_powtorka; substitution list in rerun_tasks.txt; base file results/rewards_after_substitution.json; replaced full-run trial per task in results/substitutions.json (evidence: API 503 'temporarily unavailable' in the replaced trial's agent log).",
+    "Score corrected from 4.0247 to 4.7845 (2026-12-02): for 15 judge-scored rerun tasks the judge rewards are now applied to the stored trials via results/substitutions.json; earlier they were dropped because judge_rewards.json holds 4 entries (3 full-run trials + rerun) for 3 stored trials. 1 of the 15 tasks (email-reply-context-shift) has no unique replaced trial, but all 4 judge rewards are 0 there.",
+    "Score corrected from 4.7845 to 4.8502 (2026-12-03): 9 trials outside the first rerun list also hit the API 503 outage (2026-11-29 20:30-20:31 and 21:14-21:15); they were rerun on 2026-12-03 (jobs_powtorka2, rerun_tasks_2.txt, no 503 in the reruns) and substituted the same way (results/substitutions.json, rerun_job jobs_powtorka2). Verifier reward is 0 in all 9 reruns (unchanged); the judge reward of the cross-border-data-privacy-comparison rerun is 0.2644 (was 0 for the outage trial).",
+    "Decoding/runtime constrained by Fabryka/OpenClaw/Harbor; max tokens/turn pinned to 8192.",
+    "Not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge/context/runtime/rerun deviations."
+  ],
+  "judge": "Claude Sonnet 5.5 via Anthropic Message Batches (158 requests, 21 LLM-judge tasks; official judge DeepSeek-V3.2 - deviation)"
+}
