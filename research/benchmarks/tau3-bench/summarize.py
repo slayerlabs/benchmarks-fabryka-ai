@@ -335,6 +335,18 @@ def build():
 LOGS_ONLY = ("cost_usd", "empty_completions_all_runs_in_out")  # from uncommitted logs in out/, not recountable
 
 
+def same(a, b):
+    """Equal, with floats compared to 1e-12 relative: p values come from math.erfc, whose last bit differs between C
+    libraries (macOS against glibc on CI)."""
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-12)
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def check():
     """Recount everything derivable from the committed per-item files and compare it with the JSON files, key by key.
     Only the cost and the empty-completion counts come from logs outside results/ and are not recounted."""
@@ -343,17 +355,17 @@ def check():
     got = json.loads((RES / f"{MODEL}.json").read_text())
     exp = json.loads(json.dumps(result_json(items, {})))
     for k in exp:
-        if k != "other_metrics" and got.get(k) != exp[k]:
+        if k != "other_metrics" and not same(got.get(k), exp[k]):
             bad.append((k, got.get(k), exp[k]))
     for k in exp["other_metrics"]:
-        if got["other_metrics"].get(k) != exp["other_metrics"][k]:
+        if not same(got["other_metrics"].get(k), exp["other_metrics"][k]):
             bad.append(("other_metrics." + k, got["other_metrics"].get(k), exp["other_metrics"][k]))
     extra = set(got["other_metrics"]) - set(exp["other_metrics"]) - set(LOGS_ONLY)
     if extra:
         bad.append(("unexpected keys", sorted(extra)))
     rows = read_gz(RES / "simulator-comparison.jsonl.gz")
     exp_c = json.loads(json.dumps(comparison_json(rows)))
-    if json.loads((RES / "simulator-comparison.json").read_text()) != exp_c:
+    if not same(json.loads((RES / "simulator-comparison.json").read_text()), exp_c):
         bad.append(("simulator-comparison.json", "differs from the recount"))
     return bad
 
