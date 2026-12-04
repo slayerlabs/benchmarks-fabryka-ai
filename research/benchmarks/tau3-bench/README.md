@@ -140,6 +140,10 @@ limit only after the domain finishes, so `COST_LIMIT_USD` does not stop a runnin
   empty LLM arguments (Claude 5.5 rejects `temperature`). The judge is Bielik instead of `gpt-4.1-2025-04-14`
   (hardcoded in the harness; `tau3_run.py` replaces it by an environment variable and changes nothing else). Scores
   are therefore not comparable with published tau3-bench numbers.
+- Bielik's decoding is the LFM3-1.7B card's (temperature 0.6, top_p 0.95) with 1 trial per task, fixed in PROTOCOL.md
+  before the [evaluation methodology](../../../benchmarks/docs/methodology.md) of 24 November 2026. By its section 3
+  Bielik takes its own `generation_config.json` sampling, so this row is a different configuration, like the other
+  Bielik rows measured with the card's sampling.
 - The Fabryka API adds a hidden Polish provider system prompt to every request (#277). It applies to the agent and
   the judge, not to the Claude simulators. Bielik answered in Polish in 52 of 375 simulations (14%, 701 of 4973 of
   its replies; the customer writes English); the pass rate among those 52 is 15.4% against 18.9% among the other 318

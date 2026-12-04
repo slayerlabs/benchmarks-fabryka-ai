@@ -271,6 +271,9 @@ def result_json(items, extra):
         "harness": HARNESS,
         "data": "bundled with the harness at the same commit: airline 50, retail 114, telecom 114 (split base), banking_knowledge 97",
         "settings": {"agent": "openai/bielik-11b-v3.1 through the Fabryka AI API, temperature 0.6, top_p 0.95, 2 requests at a time",
+                     "decoding_source": "LFM3-1.7B model card, Evaluation details; fixed before the 24 Nov 2026 methodology, "
+                                        "so a different configuration from Bielik's own generation_config.json sampling",
+                     "trials": 1,
                      "user_simulator": f"anthropic/{HAIKU}, litellm, LLM args {{}} (Claude 5.5 rejects temperature)",
                      "nl_judge": "openai/bielik-11b-v3.1, temperature 0.0 (harness default: gpt-4.1-2025-04-14)",
                      "retrieval_banking_knowledge": "bm25", "max_steps": 200, "max_errors": 10, "seed": 300,
