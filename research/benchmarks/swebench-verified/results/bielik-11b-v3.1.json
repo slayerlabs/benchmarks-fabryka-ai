@@ -1,7 +1,7 @@
 {
   "benchmark": "SWE-bench Verified",
   "model": "bielik-11b-v3.1",
-  "metric": "pass@1",
+  "metric": "% resolved (pass@1)",
   "score": 0.2004,
   "stderr": 0.2002,
   "n": 499,
@@ -48,7 +48,7 @@
       "unknown": "not recorded; single attempt per task"
     },
     "timeout_multiplier": 1.0,
-    "stderr_method": "binomial: 100*sqrt(p*(1-p)/n) over 500 per-task 0/1 rewards",
+    "stderr_method": "binomial: 100*sqrt(p*(1-p)/n) over 499 scored per-task 0/1 rewards",
     "endpoint": "https://fabryka.ai/v1"
   },
   "deviations": [
@@ -58,6 +58,7 @@
     "Grading library pinned to swebench==4.0.3 in the dataset snapshot, while the official harness is v5.0.1.",
     "Output capped at 8192 tokens per turn because the context window is 32768; the LFM3 card has no separate output cap.",
     "Serving stack, precision, quantization, hardware, chat template and seed are not exposed/recorded (unknown).",
+    "Decoding: temperature 0.6 and top_p 0.95 from the LFM3-1.7B card, not Bielik's own setting (generation_config.json: temperature 0.3, top_p 1.0) required by benchmarks/docs/methodology.md section 3.",
     "Not directly comparable to the LFM3-1.7B SWE-bench Verified 43.40 due to context/harness/serving deviations."
   ]
 }

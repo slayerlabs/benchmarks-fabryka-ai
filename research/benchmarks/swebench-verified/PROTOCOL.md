@@ -68,7 +68,8 @@ recorded as a deviation.
 - Task: given the issue text and the repository at `base_commit`, produce a
   working-tree change. Tests are hidden from the agent.
 - Resolved: all `FAIL_TO_PASS` tests pass and all `PASS_TO_PASS` tests pass.
-- Metric: **% resolved (pass@1)**, `100 * resolved / n`, `n = 500`.
+- Metric: **% resolved (pass@1)**, `100 * resolved / n`, `n` = scored tasks
+  (499 of 500 here; see "Grading and summary").
 - Standard error: per-task rewards `x_i` in {0, 1}:
 
   ```
@@ -88,7 +89,7 @@ recorded as a deviation.
 | Endpoint | `https://fabryka.ai/v1` | OpenAI-compatible chat completions |
 | Agent | OpenCode 1.19.6 | pinned by `run.sh`; LFM3 card does not name a version |
 | Model steps | 250 per task | [LFM3 card](https://huggingface.co/LiquidAI/LFM3-1.7B) "up to 250 turns"; enforced with OpenCode v1 `agent.build.steps` |
-| Temperature | 0.6 | LFM3 card default for evaluations not listed separately |
+| Temperature | 0.6 | LFM3 card setting; deviation: Bielik's own `generation_config.json` sets temperature 0.3 (methodology section 3) |
 | top_p | 0.95 | same |
 | Context window | 32768 tokens | Fabryka/Bielik limit |
 | Output cap per turn | 8192 tokens | **our choice** to leave prompt room; LFM3 card uses no separate cap |

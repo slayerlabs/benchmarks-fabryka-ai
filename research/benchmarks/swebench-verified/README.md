@@ -35,7 +35,8 @@ for deviations.
 ## Behaviour
 
 The 500-task full run shows the model rarely acted on the repository. Numbers
-come from `analyze_trajectories.py` on `out_full500`:
+come from the full-run trajectories, which are not committed; the tool-call
+counts can be checked against `tool_calls` in `results/bielik-11b-v3.1.jsonl.gz`:
 
 | metric | value |
 |---|---:|
@@ -58,13 +59,14 @@ not a lack of tool-call support in the API.
 - `run.sh` - interface: `bash run.sh <model-id> [--limit N]`.
 - `recompute_swebench.py` - recompute % resolved and stderr from
   `results/bielik-11b-v3.1.jsonl.gz` or a Harbor job `result.json`.
-- `results/bielik-11b-v3.1.jsonl.gz` - per-task `task_id`, trial, reward and
-  exception (for the two infrastructure failures) rows; no trajectories.
+- `results/bielik-11b-v3.1.jsonl.gz` - one row per task: `task_id`, trial,
+  reward, final model output (up to 4000 characters) and tool calls; the two
+  infrastructure failures carry `retried` or `exception` with `unscored`; no
+  trajectories.
 - `results/bielik-11b-v3.1.json` - result in the benchmark methodology format.
 - `results/slayer-1b.json` - null result per methodology section 8.
-- `tests/bielik-11b-v3.1.sample5.jsonl.gz` - synthetic 5-task recompute test.
-- `tests/test_recompute_swebench.py` - checks that recompute reproduces the
-  committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`.
+- `research/tests/test_swebench_verified.py` - offline test: recompute
+  reproduces the committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`.
 
 ## Recompute
 

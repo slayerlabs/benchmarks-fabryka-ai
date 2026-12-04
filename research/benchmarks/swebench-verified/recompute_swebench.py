@@ -115,18 +115,14 @@ def _values_from_harbor_stats(job: dict):
 def _values_from_trial_results(job_dir: Path):
     values: list[float] = []
     for path in sorted(job_dir.glob("*/result.json")):
-        try:
-            trial = _load_json(path)
-        except (OSError, json.JSONDecodeError):
-            continue
+        trial = _load_json(path)
         rewards = (trial.get("verifier_result") or {}).get("rewards") or {}
         if not rewards:
             continue
         value = rewards.get("reward")
         if value is None:
             value = next(iter(rewards.values()))
-        if isinstance(value, (int, float)):
-            values.append(float(value))
+        values.append(_coerce_reward(value))
     return values
 
 
