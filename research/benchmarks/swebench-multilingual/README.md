@@ -77,7 +77,8 @@ an OpenCode concurrency error.
 ## Artifacts
 
 - `PROTOCOL.md` - full protocol, settings, deviations, unknowns.
-- `run.sh` - interface: `bash run.sh <model-id> [--limit N]`.
+- `run.sh` - runs the model: full 300-task run by default, `--limit N` smoke run
+  into `out/limit/`, `--recompute` for the offline path.
 - `vm_setup.sh` - idempotent Ubuntu 22.04 bootstrap for Harbor 0.27.0.
 - `recompute_swebench.py` - recompute % resolved and stderr from
   `results/bielik-11b-v3.1.jsonl.gz` or a Harbor job `result.json`; rows with
@@ -88,25 +89,29 @@ an OpenCode concurrency error.
   trajectories.
 - `results/bielik-11b-v3.1.json` - result in the benchmark methodology format.
 - `results/slayer-1b.json` - null result per methodology section 8.
-- `../tests/test_swebench_multilingual.py` - checks that recompute reproduces
-  the committed score/stderr and handles the unscored row.
+- `research/tests/test_swebench_multilingual.py` - checks that recompute
+  reproduces the committed score/stderr and handles the unscored row.
 
 ## Recompute
 
 ```bash
-python research/benchmarks/swebench-multilingual/recompute_swebench.py \
-  research/benchmarks/swebench-multilingual/results/bielik-11b-v3.1.jsonl.gz
+bash research/benchmarks/swebench-multilingual/run.sh bielik-11b-v3.1 --recompute
 ```
 
-## Smoke check
+`--recompute` reads the committed per-task file and prints score/stderr/n without
+running the model (the same as calling `recompute_swebench.py` directly).
+
+## Run and smoke check
 
 ```bash
-bash research/benchmarks/swebench-multilingual/run.sh bielik-11b-v3.1 --limit 5
+bash research/benchmarks/swebench-multilingual/run.sh bielik-11b-v3.1            # full 300 tasks
+bash research/benchmarks/swebench-multilingual/run.sh bielik-11b-v3.1 --limit 5  # first 5 tasks, once
 ```
 
-`--limit N` computes from committed per-task artifacts and writes output outside
-`results/`. Full generation requires Docker, Harbor, OpenCode, Fabryka API
-credentials, and SWE-bench Multilingual task images; see `PROTOCOL.md`.
+`--limit N` runs the first N tasks through Harbor/OpenCode (one attempt each) and
+writes to `out/limit/`, never to `results/`. Full generation requires Docker
+(x86_64), Harbor 0.27.0, OpenCode 1.19.6, `FABRYKA_API_KEY`, and the SWE-bench
+Multilingual task images; see `PROTOCOL.md` and `vm_setup.sh`.
 
 ## Slayer 1B
 

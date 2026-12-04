@@ -22,6 +22,7 @@
     "context_window": 32768,
     "temperature": 0.6,
     "top_p": 0.95,
+    "top_k": "unknown: not recorded in the committed artifacts",
     "concurrency": 6,
     "timeout_multiplier": 1.0,
     "stderr_method": "binomial: 100*sqrt(p*(1-p)/n) over scored per-task 0/1 rewards",

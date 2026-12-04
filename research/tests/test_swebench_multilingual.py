@@ -6,15 +6,24 @@ Run: python -m pytest research/tests/test_swebench_multilingual.py
 from __future__ import annotations
 
 import gzip
+import importlib.util
 import json
-import sys
 import unittest
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parents[1] / "benchmarks" / "swebench-multilingual"
-sys.path.insert(0, str(BENCH_DIR))
 
-import recompute_swebench as rs  # noqa: E402
+
+def _load_recompute():
+    spec = importlib.util.spec_from_file_location(
+        "recompute_swebench_multilingual", BENCH_DIR / "recompute_swebench.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rs = _load_recompute()
 
 
 class RecomputeCommittedResultsTest(unittest.TestCase):
