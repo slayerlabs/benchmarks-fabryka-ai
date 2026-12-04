@@ -59,7 +59,7 @@ P
   )
   extra=(); [[ "$d" == banking_knowledge ]] && extra=(--retrieval-config bm25)
   "$PY" "$HERE/tau3_run.py" run --domain "$d" --agent-llm "$AGENT" --agent-llm-args "$AGENT_ARGS" --user-llm "$USER_LLM" \
-    --task-ids "${ids[@]}" --num-trials 1 --max-concurrency 2 --save-to "${MODEL}${TAG:+_$TAG}_$d" "${extra[@]}" "${UARGS[@]}"
+    --task-ids "${ids[@]}" --num-trials 1 --max-concurrency 2 --save-to "${MODEL}${TAG:+_$TAG}_$d" ${extra[@]+"${extra[@]}"} ${UARGS[@]+"${UARGS[@]}"}
   if [[ -n "${COST_LIMIT_USD:-}" ]]; then
     c=$("$PY" "$HERE/cost.py" "$TAU3_USAGE_LOG" "$USER_LLM" "$PRICE_IN" "$PRICE_OUT" | "$PY" -c "import json,sys; print(json.load(sys.stdin)['cost_usd'])")
     echo "$d done, simulator cost so far $c USD (limit $COST_LIMIT_USD)"

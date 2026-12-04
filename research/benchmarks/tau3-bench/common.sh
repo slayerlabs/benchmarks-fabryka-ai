@@ -34,6 +34,6 @@ run_domain() {
   [[ -n "$uargs" ]] && extra+=(--user-llm-args "$uargs")   # Claude 5.5 rejects temperature: pass {} for Claude simulators
   "$PY" "$HERE/tau3_run.py" run --domain "$domain" --agent-llm "$AGENT" --agent-llm-args "$AGENT_ARGS" \
     --user-llm "$user" --task-ids "${ids[@]}" --num-trials "${NUM_TRIALS:-1}" --max-concurrency 2 \
-    --save-to "$save" "${extra[@]}"
+    --save-to "$save" ${extra[@]+"${extra[@]}"}
 }
 DOMAINS=(${TAU3_DOMAINS:-airline retail telecom banking_knowledge})

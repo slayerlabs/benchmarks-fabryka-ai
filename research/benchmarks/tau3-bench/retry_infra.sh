@@ -22,6 +22,6 @@ P
   [[ ${#ids[@]} -eq 0 ]] && { echo "$d: nothing to retry"; continue; }
   echo "$d: retrying ${#ids[@]} tasks"
   extra=(); [[ "$d" == banking_knowledge ]] && extra=(--retrieval-config bm25)
-  "$PY" "$HERE/tau3_run.py" run --domain "$d" --agent-llm "$AGENT" --agent-llm-args "$AGENT_ARGS" --user-llm "$USER_LLM" "${UARGS[@]}" \
-    --task-ids "${ids[@]}" --num-trials 1 --max-concurrency 2 --save-to "${MODEL}_${SAVE_TAG}_retry_$d" "${extra[@]}"
+  "$PY" "$HERE/tau3_run.py" run --domain "$d" --agent-llm "$AGENT" --agent-llm-args "$AGENT_ARGS" --user-llm "$USER_LLM" ${UARGS[@]+"${UARGS[@]}"} \
+    --task-ids "${ids[@]}" --num-trials 1 --max-concurrency 2 --save-to "${MODEL}_${SAVE_TAG}_retry_$d" ${extra[@]+"${extra[@]}"}
 done
