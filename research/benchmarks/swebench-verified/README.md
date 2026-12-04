@@ -56,9 +56,12 @@ not a lack of tool-call support in the API.
 ## Artifacts
 
 - `PROTOCOL.md` - full protocol, settings, deviations, unknowns.
-- `run.sh` - interface: `bash run.sh <model-id> [--limit N]`.
+- `run.sh` - runs the model: full 500-task run by default, `--limit N` smoke run
+  into `out/limit/`, `--recompute` for the offline path.
 - `recompute_swebench.py` - recompute % resolved and stderr from
   `results/bielik-11b-v3.1.jsonl.gz` or a Harbor job `result.json`.
+- `count_truncated.py` - count `finish_reason=length` steps in saved Harbor/OpenCode
+  trajectories (`agent/opencode.txt`).
 - `results/bielik-11b-v3.1.jsonl.gz` - one row per task: `task_id`, trial,
   reward, final model output (up to 4000 characters) and tool calls; the two
   infrastructure failures carry `retried` or `exception` with `unscored`; no
@@ -68,29 +71,49 @@ not a lack of tool-call support in the API.
 - `research/tests/test_swebench_verified.py` - offline test: recompute
   reproduces the committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`.
 
+## Truncated responses
+
+`count_truncated.py` reads the saved full-run trajectories and counts model steps
+whose finish reason is `length` (output cut by the 8192-token per-turn cap). The
+500-task run plus the two retries scanned 501 trials with recorded agent events
+(526 steps) and found **0** truncated responses; one full-run trial
+(`sphinx-doc__sphinx-7454`) had no agent events and its retry finished with `stop`.
+The count is also stored as `truncated_answers` in `results/bielik-11b-v3.1.json`.
+Trajectories are not committed; run the script on the VM or an archived job
+directory:
+
+```bash
+python research/benchmarks/swebench-verified/count_truncated.py <harbor-job-dir>
+```
+
 ## Recompute
 
 ```bash
-python research/benchmarks/swebench-verified/recompute_swebench.py \
-  research/benchmarks/swebench-verified/results/bielik-11b-v3.1.jsonl.gz
+bash research/benchmarks/swebench-verified/run.sh bielik-11b-v3.1 --recompute
 ```
 
-## Smoke check
+`--recompute` reads the committed per-task file and prints score/stderr/n without
+running the model (the same as calling `recompute_swebench.py` directly).
+
+## Run and smoke check
 
 ```bash
-bash research/benchmarks/swebench-verified/run.sh bielik-11b-v3.1 --limit 5
+bash research/benchmarks/swebench-verified/run.sh bielik-11b-v3.1            # full 500 tasks
+bash research/benchmarks/swebench-verified/run.sh bielik-11b-v3.1 --limit 5  # first 5 tasks, once
 ```
 
-`--limit N` computes from committed per-task artifacts and writes output outside
-`results/`. Full generation requires Docker, Harbor, OpenCode, Fabryka API
-credentials, and SWE-bench task images; see `PROTOCOL.md`.
+`--limit N` runs the first N tasks through Harbor/OpenCode (one attempt each) and
+writes to `out/limit/`, never to `results/`. Full generation requires Docker
+(x86_64), Harbor 0.27.0, OpenCode 1.19.6, `FABRYKA_API_KEY`, and the SWE-bench task
+images; see `PROTOCOL.md` and `vm_setup.sh`.
 
 ## Smoke run (10 tasks)
 
-A 10-task smoke run (`out_smoke10`, 0 resolved) checked the execution stack
-before the full run. The numbers below come only from
-`analyze_trajectories.py` and are not an estimate for the 500-task benchmark;
-see `Behaviour` above for the full-run numbers.
+A 10-task smoke run (0 resolved) checked the execution stack before the full
+run. The numbers below come only from a trajectory analysis script that is not
+committed (the run output and the script are not part of the repo) and are not
+an estimate for the 500-task benchmark; see `Behaviour` above for the full-run
+numbers.
 
 | metric | value |
 |---|---:|

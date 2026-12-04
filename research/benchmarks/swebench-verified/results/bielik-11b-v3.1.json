@@ -15,6 +15,8 @@
     "trials": 1,
     "max_tokens_turn": 8192,
     "output_limit_tokens_per_turn": 8192,
+    "truncated_answers": 0,
+    "truncated_answers_method": "step_finish part.reason == \"length\" in agent/opencode.txt (finish_reason in agent/trajectory.json only when a trial has no step_finish events) over 502 trial dirs: 501 with recorded finish events (499 full-run trials + 2 retries) and 526 steps; one full-run trial had no events (sphinx-doc__sphinx-7454, retried separately); 0 truncated; see count_truncated.py",
     "max_steps": 250,
     "context_window": 32768,
     "temperature": 0.6,
@@ -27,6 +29,9 @@
     },
     "quantization": {
       "unknown": "served through Fabryka API; provider does not expose quantization"
+    },
+    "weights": {
+      "unknown": "served through Fabryka API; provider does not expose the weights repository or revision"
     },
     "serving_stack": {
       "unknown": "Fabryka AI OpenAI-compatible API behind Harbor/OpenCode; version not recorded"
