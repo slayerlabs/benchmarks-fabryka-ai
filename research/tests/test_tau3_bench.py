@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-D = Path(__file__).resolve().parent.parent / "api-benchmarks" / "tau3-bench"
+D = Path(__file__).resolve().parent.parent / "benchmarks" / "tau3-bench"
 R = D / "results"
 _spec = importlib.util.spec_from_file_location("tau3_summarize", D / "summarize.py")  # other benchmarks have a summarize.py too
 S = importlib.util.module_from_spec(_spec)
