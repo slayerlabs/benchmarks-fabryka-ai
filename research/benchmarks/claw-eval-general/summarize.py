@@ -405,7 +405,7 @@ def main():
         },
         "deviations": (
             f"{n_tasks} of 83 planned EN tasks graded (30 mock + 53 sandbox); "
-            "60 ZH and 25 SERP tasks skipped."
+            "60 ZH and 18 EN SERP tasks skipped."
             + (f" {len(problems)} grading problem(s), see stderr." if problems else "")
         ),
     }

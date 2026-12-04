@@ -13,7 +13,7 @@
     "temperature": 0.0,
     "temperature_note": "Deviation: generation_config.json recommends 0.3; run used 0.0 (methodology section 3). Fabryka API may not respect temperature (#372).",
     "judge": "Claude Sonnet 5.5 via Anthropic Message Batches (offline)",
-    "subset": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 25 SERP skipped",
+    "subset": "83 EN tasks (30 mock + 53 sandbox); 60 ZH and 18 EN SERP skipped",
     "dtype": {
       "unknown": "served through Fabryka AI API; provider does not expose serving precision"
     },
@@ -46,6 +46,6 @@
     "mean_task_score_stderr": 1.8831500736147495,
     "pass3_count": 2
   },
-  "deviations": "83 of 83 planned EN tasks graded (30 mock + 53 sandbox); 60 ZH and 25 SERP tasks skipped. Judge: Claude Sonnet 5.5 via Batches instead of official judge (not directly comparable). Temperature: used 0.0, generation_config.json recommends 0.3 (methodology section 3); Fabryka API may not respect temperature (#372); no rerun.",
+  "deviations": "83 of 83 planned EN tasks graded (30 mock + 53 sandbox); 60 ZH and 18 EN SERP tasks skipped. Judge: Claude Sonnet 5.5 via Batches instead of official judge (not directly comparable). Temperature: used 0.0, generation_config.json recommends 0.3 (methodology section 3); Fabryka API may not respect temperature (#372); no rerun. Output limit: none set beyond the 32768-token context window (methodology section 5 asks for 16384); truncated answers not recorded.",
   "model_id": "bielik-11b-v3.1"
 }

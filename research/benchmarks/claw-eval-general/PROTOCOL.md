@@ -7,8 +7,8 @@ Fabryka AI API. It follows `benchmarks/docs/methodology.md` and the harness at
 ## Subset
 - Split: `general` = 161 tasks = 101 EN + 60 ZH (task directories prefixed `T`).
 - This run covers **83 EN tasks**: the 60 ZH tasks are out of scope for the EN card
-  and the 25 SERP tasks (`web_real` / `web_real_injection`) are skipped
-  (no `SERP_DEV_KEY`, cost unknown). See `tasks_serp_25.txt`.
+  and the 18 EN SERP tasks (`web_real` / `web_real_injection`) are skipped
+  (no `SERP_DEV_KEY`, cost unknown). See `tasks_serp_25.txt` (25 SERP tasks, 7 of them ZH).
 - Of the 83: 30 mock-service-only tasks and 53 tasks requiring a sandbox
   (Docker).
 - Task id lists: `tasks_en_83.txt`, `tasks_en_mock_30.txt`,
@@ -70,7 +70,7 @@ Fabryka AI API. It follows `benchmarks/docs/methodology.md` and the harness at
 - Slayer 1B: `score: null`, `n: 0` because of the 4096-token context window.
 
 ## Deviations
-- SERP: 25 tasks use `web_real` / `web_real_injection` and are skipped.
+- SERP: 25 tasks (18 EN, 7 ZH) use `web_real` / `web_real_injection` and are skipped.
 - Judge: Claude Sonnet 5.5 via Batches instead of gemini-3-flash; judge-based numbers are not directly comparable with the paper.
 - Temperature: Bielik `generation_config.json` recommends 0.3 (methodology section 3), but the completed run used temperature 0.0. Fabryka API may not respect the temperature parameter (#372). No rerun was performed.
 - Docker: required for 53 sandbox tasks; run on a VM, not the laptop.

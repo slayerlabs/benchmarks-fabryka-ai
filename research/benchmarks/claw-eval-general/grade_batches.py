@@ -433,11 +433,6 @@ def submit(trace_dir, out_path):
                 continue
             msg = result.message
             returned_model = getattr(msg, "model", None)
-            if not returned_model or not str(returned_model).startswith(
-                model.split("-")[0]
-            ):
-                # loose check; refine below
-                pass
             if not returned_model or not str(returned_model).startswith(model):
                 raise SystemExit(
                     f"model mismatch for {cid}: got {returned_model!r}, expected prefix {model!r}"

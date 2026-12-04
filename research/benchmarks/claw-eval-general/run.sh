@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Claw-Eval General (EN), mock-service subset (30 tasks).
 # Usage: bash run.sh <model-id> [--limit N]
-#   --limit N  smoke test: first N mock tasks, traces/results written under out/, not results/.
+#   --limit N  smoke test: first N mock tasks, 1 trial unless TRIALS is set, traces written under out/, not results/.
 # Full reproduction needs a local claw-eval checkout, the patched harness from HARNESS_PATCHES.md,
-# FABRYKA_API_KEY (or FABRYKA_ENV_FILE), and the official judge offline flow (grade_batches.py + podsumuj.py).
+# FABRYKA_API_KEY (or FABRYKA_ENV_FILE), and the official judge offline flow (grade_batches.py + summarize.py).
 # Sandbox tasks (53) are run via run_vm.sh after a Docker VM is attached.
 set -euo pipefail
 
@@ -26,7 +26,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 : "${CLAW_SRC:?Set CLAW_SRC to a local checkout of claw-eval/claw-eval}"
 TASKS_SRC="${CLAW_TASKS_DIR:-$CLAW_SRC/tasks}"
 CONFIG="${CONFIG:-$HERE/$CONFIG_NAME}"
-TRIALS="${TRIALS:-3}"
+DEFAULT_TRIALS=3
 CONCURRENCY="${CONCURRENCY:-8}"
 
 if [[ -n "${FABRYKA_ENV_FILE:-}" && -f "$FABRYKA_ENV_FILE" ]]; then
@@ -40,8 +40,9 @@ if [[ -n "$LIMIT" ]]; then
   mkdir -p "$HERE/out/limit-$LIMIT"
   TASK_LIST="$HERE/out/limit-$LIMIT/tasks.txt"
   head -n "$LIMIT" "$HERE/tasks_en_mock_30.txt" > "$TASK_LIST"
-  TRIALS="${TRIALS:-1}"
+  DEFAULT_TRIALS=1
 fi
+TRIALS="${TRIALS:-$DEFAULT_TRIALS}"
 
 RUN_TASKS="$CLAW_SRC/.run_tasks_en_mock${LIMIT:+_limit$LIMIT}"
 rm -rf "$RUN_TASKS"; mkdir -p "$RUN_TASKS"
@@ -67,5 +68,5 @@ echo "Traces: $TRACE_ROOT"
 if [[ -n "$LIMIT" ]]; then
   echo "Smoke test only; outputs are under out/, not results/."
 else
-  echo "Run grade_batches.py and podsumuj.py to produce scored results."
+  echo "Run grade_batches.py and summarize.py to produce scored results."
 fi
