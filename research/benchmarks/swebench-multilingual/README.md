@@ -40,12 +40,17 @@ section 8; `n = 299` of 300.
 
 It uses a 32768-token context and a pinned OpenCode/Harbor stack, so it is
 **not directly comparable** to the LFM3-1.7B model-card 23.00 (OpenCode, up to
-250 turns); see `PROTOCOL.md` for deviations.
+250 turns); see `PROTOCOL.md` for deviations. Decoding (temperature 0.6,
+top_p 0.95) follows the LFM3-1.7B card as issue #293 asks, not a Bielik-specific
+configuration (methodology section 1), so this row is a different configuration.
 
 ## Behaviour
 
 The 300-task full run shows the model rarely acted on the repository. Numbers
-come from `analyze_trajectories.py` on `out_ml_full` (300 trials, 0 resolved):
+come from the full run's trajectories (`out_ml_full`, 300 trials, 0 resolved;
+trajectories and the analysis script are not committed). The tool-use and
+file-edit shares and the tool-call counts can be recomputed from `tool_calls`
+in `results/bielik-11b-v3.1.jsonl.gz`; steps and token totals cannot:
 
 | metric | value |
 |---|---:|
