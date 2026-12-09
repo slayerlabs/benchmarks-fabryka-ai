@@ -1,0 +1,22 @@
+{
+  "benchmark": "SWE-bench Multilingual",
+  "model": "slayer-1b",
+  "metric": "% resolved (pass@1)",
+  "score": null,
+  "stderr": null,
+  "n": null,
+  "date": "2026-12-03",
+  "status": "null",
+  "harness": "harbor-framework/harbor @ v0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9), swebench_multilingual@1.0",
+  "data": "SWE-bench/SWE-bench_Multilingual, split test, 300 tasks",
+  "settings": {
+    "agent": "opencode",
+    "opencode_version": "1.19.6",
+    "context_window": 4096,
+    "reason": "Context window 4096 tokens is below SWE-bench Multilingual task and 32768-token protocol requirement; benchmark not cut down to fit (methodology.md section 8)."
+  },
+  "deviations": [
+    "Not run as score:null because Slayer 1B context window (4096 tokens) is below SWE-bench Multilingual task requirements; benchmark not cut down to fit. See benchmarks/docs/methodology.md, section 8."
+  ],
+  "reason": "Context window 4096 tokens is below SWE-bench Multilingual task and 32768-token protocol requirement; benchmark not cut down to fit (methodology.md section 8)."
+}
