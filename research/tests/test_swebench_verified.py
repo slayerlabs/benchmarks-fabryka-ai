@@ -1,0 +1,106 @@
+"""SWE-bench Verified (Bielik 11B v3.1): recompute and truncation count, offline, no network.
+
+Run: python -m pytest research/tests/test_swebench_verified.py
+"""
+
+from __future__ import annotations
+
+import gzip
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+BENCH_DIR = Path(__file__).resolve().parents[1] / "benchmarks" / "swebench-verified"
+
+
+def _load(module_name: str, file_name: str):
+    spec = importlib.util.spec_from_file_location(module_name, BENCH_DIR / file_name)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rs = _load("recompute_swebench_verified", "recompute_swebench.py")
+ct = _load("count_truncated_swebench_verified", "count_truncated.py")
+
+
+class RecomputeCommittedResultsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.jsonl_path = BENCH_DIR / "results" / "bielik-11b-v3.1.jsonl.gz"
+        self.json_path = BENCH_DIR / "results" / "bielik-11b-v3.1.json"
+
+    def test_committed_artifacts_exist(self) -> None:
+        self.assertTrue(self.jsonl_path.is_file())
+        self.assertTrue(self.json_path.is_file())
+
+    def test_recompute_matches_committed_json(self) -> None:
+        expected = json.loads(self.json_path.read_text(encoding="utf-8"))
+        summary = rs.summarize(self.jsonl_path)
+        self.assertEqual(summary["n"], expected["n"])
+        self.assertEqual(summary["resolved"], 1)
+        self.assertEqual(summary["score"], expected["score"])
+        self.assertEqual(summary["stderr"], expected["stderr"])
+        self.assertEqual(summary["score"], 0.2004)
+        self.assertEqual(summary["stderr"], 0.2002)
+
+    def test_every_task_has_a_zero_or_one_reward(self) -> None:
+        with gzip.open(self.jsonl_path, "rt", encoding="utf-8") as handle:
+            rows = [json.loads(line) for line in handle if line.strip()]
+        self.assertEqual(len(rows), 500)
+        self.assertEqual(len({row["task_id"] for row in rows}), 500)
+        for row in rows:
+            self.assertIn("trial", row)
+        unscored = [row["task_id"] for row in rows if row.get("unscored")]
+        self.assertEqual(unscored, ["scikit-learn__scikit-learn-14710"])
+        for row in rows:
+            if row.get("unscored"):
+                self.assertIsNone(row["reward"])
+            else:
+                self.assertIn(row["reward"], (0, 1))
+
+
+class CountTruncatedTest(unittest.TestCase):
+    def _trial(self, job: Path, name: str, opencode_events=None, trajectory=None) -> None:
+        agent = job / name / "agent"
+        agent.mkdir(parents=True)
+        if opencode_events is not None:
+            lines = [json.dumps(event) for event in opencode_events]
+            (agent / "opencode.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        if trajectory is not None:
+            (agent / "trajectory.json").write_text(json.dumps(trajectory), encoding="utf-8")
+
+    def test_counts_length_steps_without_double_counting(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp) / "job"
+            # step_finish events win; the trajectory of the same trial is not counted again.
+            self._trial(
+                job,
+                "a__1",
+                opencode_events=[
+                    {"type": "text", "part": {}},
+                    {"type": "step_finish", "part": {"reason": "tool-calls"}},
+                    {"type": "step_finish", "part": {"reason": "length"}},
+                ],
+                trajectory={"steps": [{"finish_reason": "length"}]},
+            )
+            # No step_finish events: fall back to the trajectory.
+            self._trial(job, "b__1", trajectory={"steps": [{"finish_reason": "length"}, {"finish_reason": "stop"}]})
+            self._trial(job, "c__1", opencode_events=[{"type": "step_finish", "part": {"reason": "stop"}}])
+            # No events at all.
+            self._trial(job, "d__1")
+
+            summary = ct.summarize([job])
+
+        self.assertEqual(summary["trials"], 4)
+        self.assertEqual(summary["trials_with_events"], 3)
+        self.assertEqual(summary["trials_missing_events"], 1)
+        self.assertEqual(summary["total_steps"], 5)
+        self.assertEqual(summary["truncated_steps"], 2)
+        self.assertEqual(summary["truncated_trials"], 2)
+        self.assertEqual(summary["step_finish_reasons"], {"tool-calls": 1, "length": 2, "stop": 2})
+
+
+if __name__ == "__main__":
+    unittest.main()

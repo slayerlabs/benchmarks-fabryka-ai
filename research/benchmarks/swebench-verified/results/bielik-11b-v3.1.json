@@ -1,0 +1,69 @@
+{
+  "benchmark": "SWE-bench Verified",
+  "model": "bielik-11b-v3.1",
+  "metric": "% resolved (pass@1)",
+  "score": 0.2004,
+  "stderr": 0.2002,
+  "n": 499,
+  "date": "2026-12-03",
+  "status": "final",
+  "harness": "harbor-framework/harbor @ v0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9), swebench-verified@1.0, harbor-datasets @ 86723674f04e4209ac479d0fb75d9d9f44b4377e",
+  "data": "SWE-bench/SWE-bench_Verified, split test, 500 tasks",
+  "settings": {
+    "agent": "opencode",
+    "opencode_version": "1.19.6",
+    "trials": 1,
+    "max_tokens_turn": 8192,
+    "output_limit_tokens_per_turn": 8192,
+    "truncated_answers": 0,
+    "truncated_answers_method": "step_finish part.reason == \"length\" in agent/opencode.txt (finish_reason in agent/trajectory.json only when a trial has no step_finish events) over 502 trial dirs: 501 with recorded finish events (499 full-run trials + 2 retries) and 526 steps; one full-run trial had no events (sphinx-doc__sphinx-7454, retried separately); 0 truncated; see count_truncated.py",
+    "max_steps": 250,
+    "context_window": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": {
+      "unknown": "not recorded in committed artifacts"
+    },
+    "dtype": {
+      "unknown": "served through Fabryka API; provider does not expose serving precision"
+    },
+    "quantization": {
+      "unknown": "served through Fabryka API; provider does not expose quantization"
+    },
+    "weights": {
+      "unknown": "served through Fabryka API; provider does not expose the weights repository or revision"
+    },
+    "serving_stack": {
+      "unknown": "Fabryka AI OpenAI-compatible API behind Harbor/OpenCode; version not recorded"
+    },
+    "hardware": {
+      "unknown": "rented VM for Harbor/OpenCode containers; API-side hardware not exposed"
+    },
+    "concurrency": 6,
+    "chat_template": {
+      "unknown": "applied by OpenCode/agent runtime; template not recorded"
+    },
+    "system_prompt": {
+      "unknown": "agent/runtime system prompt not recorded in committed artifacts"
+    },
+    "reasoning_mode": {
+      "unknown": "no reasoning setting recorded in committed artifacts"
+    },
+    "seed": {
+      "unknown": "not recorded; single attempt per task"
+    },
+    "timeout_multiplier": 1.0,
+    "stderr_method": "binomial: 100*sqrt(p*(1-p)/n) over 499 scored per-task 0/1 rewards",
+    "endpoint": "https://fabryka.ai/v1"
+  },
+  "deviations": [
+    "Context window 32768 (Bielik/Fabryka) vs 262144 in the LFM3-1.7B reference setting.",
+    "Infrastructure failures retried, never scored as wrong answers (methodology section 8): sphinx-doc__sphinx-7454 (NonZeroAgentExitCodeError) re-run and scored 0; scikit-learn__scikit-learn-14710 hit VerifierTimeoutError three times (3000 s, 3000 s, 6000 s with timeout multiplier 2.0) and is unscored, so n = 499 of 500.",
+    "Harness wrapper: Harbor v0.27.0 + SWEBench adapter/dataset instead of the exact harness behind the LFM3 card.",
+    "Grading library pinned to swebench==4.0.3 in the dataset snapshot, while the official harness is v5.0.1.",
+    "Output capped at 8192 tokens per turn because the context window is 32768; the LFM3 card has no separate output cap.",
+    "Serving stack, precision, quantization, hardware, chat template and seed are not exposed/recorded (unknown).",
+    "Decoding: temperature 0.6 and top_p 0.95 from the LFM3-1.7B card, not Bielik's own setting (generation_config.json: temperature 0.3, top_p 1.0) required by benchmarks/docs/methodology.md section 3.",
+    "Not directly comparable to the LFM3-1.7B SWE-bench Verified 43.40 due to context/harness/serving deviations."
+  ]
+}
