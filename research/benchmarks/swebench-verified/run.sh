@@ -213,7 +213,8 @@ done
 HARBOR_VERSION_TEXT="$(harbor --version 2>&1 || true)"
 echo "harbor: ${HARBOR_VERSION_TEXT}"
 if [[ "$HARBOR_VERSION_TEXT" != *"$HARBOR_EXPECTED_VERSION"* ]]; then
-  echo "warning: expected Harbor ${HARBOR_EXPECTED_VERSION}; continuing with the installed version" >&2
+  echo "Harbor ${HARBOR_EXPECTED_VERSION} required (see vm_setup.sh); found: ${HARBOR_VERSION_TEXT}" >&2
+  exit 2
 fi
 
 if ! docker info >/dev/null 2>&1; then
@@ -297,11 +298,11 @@ CMD=(
   --ak "opencode_config=${OPENCODE_CONFIG}"
 )
 
-if [[ -f "${HARBOR_REPO}/registry.json" ]]; then
-  CMD+=(--registry-path "${HARBOR_REPO}/registry.json")
-else
-  echo "note: ${HARBOR_REPO}/registry.json not found; using Harbor's bundled registry" >&2
+if [[ ! -f "${HARBOR_REPO}/registry.json" ]]; then
+  echo "${HARBOR_REPO}/registry.json not found: the dataset must resolve from the pinned Harbor checkout (run vm_setup.sh)" >&2
+  exit 2
 fi
+CMD+=(--registry-path "${HARBOR_REPO}/registry.json")
 
 if [[ -n "$LIMIT" ]]; then
   # Harbor's --n-tasks selects the first N tasks in dataset order.
