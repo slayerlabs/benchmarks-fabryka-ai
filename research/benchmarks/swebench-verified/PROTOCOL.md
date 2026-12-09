@@ -159,7 +159,7 @@ LFM3-1.7B 43.40 without qualification.
 
 ## Smoke run settings (10 tasks)
 
-These are the settings recorded for the 10-task smoke run (`out_smoke10`);
+These are the settings recorded for the 10-task smoke run (output not committed);
 full-run numbers are in `README.md` and `results/bielik-11b-v3.1.json`.
 
 | setting | value | note |
