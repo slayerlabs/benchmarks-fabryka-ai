@@ -69,7 +69,8 @@ not a lack of tool-call support in the API.
 - `results/bielik-11b-v3.1.json` - result in the benchmark methodology format.
 - `results/slayer-1b.json` - null result per methodology section 8.
 - `research/tests/test_swebench_verified.py` - offline test: recompute
-  reproduces the committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`.
+  reproduces the committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`,
+  and `count_truncated.py` counts `length` steps on a synthetic job directory.
 
 ## Truncated responses
 
