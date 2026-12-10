@@ -46,6 +46,7 @@ jobs:
           tests/test_ifeval.py
           tests/test_klej_ner.py
           tests/test_liczby_raportow.py
+          tests/test_liveclaw.py
           tests/test_livecodebench_pro_25q2.py
           tests/test_livecodebench_pro_25q2_results.py
           tests/test_livecodebench_v6.py
