@@ -1,0 +1,17 @@
+model:
+  api_key: ${FABRYKA_API_KEY}
+  base_url: https://fabryka.ai/v1
+  model_id: bielik-11b-v3.1
+  context_window: 32768
+  temperature: 0.0
+  extra_body: {}
+
+judge:
+  enabled: false
+
+defaults:
+  trace_dir: traces
+  tasks_dir: ${CLAW_TASKS_DIR}
+
+sandbox:
+  enabled: false
