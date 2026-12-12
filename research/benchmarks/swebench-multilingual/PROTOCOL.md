@@ -82,6 +82,7 @@ applies the test patch, runs the repository's test command, and writes reward
 | Model steps | 250 per task | [LFM3 card](https://huggingface.co/LiquidAI/LFM3-1.7B) "up to 250 turns"; enforced with OpenCode v1 `agent.build.steps` |
 | Temperature | 0.6 | LFM3 card default for evaluations not listed separately |
 | top_p | 0.95 | same |
+| Bielik `generation_config.json` (pinned revision) | temperature 0.3 only; top_p not set (neutral 1.0) | `speakleash/Bielik-11B-v3.1-Instruct` at the pinned revision, as recorded in `research/benchmarks/ifbench/README.md`; the Bielik card lists no evaluation settings. Methodology section 3 requires the model's own recommendation first, so 0.6/0.95 above is a deviation from the Bielik setting, taken from the LFM3 card instead (see run.sh) |
 | Context window | 32768 tokens | Fabryka/Bielik limit |
 | Output cap per turn | 8192 tokens | **our choice** to leave prompt room; LFM3 card uses no separate cap |
 | Attempts | 1 | pass@1, official SWE-bench protocol |
@@ -146,6 +147,15 @@ Result: `0.0000%` pass@1, binomial stderr `0.0000%`, 95% Wilson upper bound
 9. **Retries**: infrastructure errors can be retried up to 2 times. The single
    `fastlane__fastlane-19207` API rejection persisted and is unscored, not a
    wrong answer.
+10. **Tool use**: only 23/300 trials contain recognised tool calls (75 calls);
+    80 of the 277 trials without recognised calls contain shell commands
+    written as a code block in the answer text, and 4 trials contain tool-call
+    markup as plain text. The same stack shows the same pattern on
+    SWE-bench Verified, while the same model under the Claw-Eval harness
+    emits structured tool calls in most traces. `DIAGNOZA_377.md` gives the
+    counts and the verdict: an agent-integration configuration error on our
+    side, so this 0/299 must not enter a results table until a corrected
+    run (limit-5 smoke first) reproduces tool use.
 
 These deviations mean the Bielik score is **not directly comparable** to the
 LFM3-1.7B 23.00 without qualification.
