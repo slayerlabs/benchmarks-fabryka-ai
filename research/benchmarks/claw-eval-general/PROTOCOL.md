@@ -25,6 +25,30 @@ Fabryka AI API. It follows `benchmarks/docs/methodology.md` and the harness at
 - Mock services run locally; no real web search.
 - Same settings for every model.
 
+## Generation settings vs the Bielik recommendation
+
+| setting | used in this run | Bielik `generation_config.json` (pinned revision) | Bielik model card |
+|---|---|---|---|
+| temperature | 0.0 (`config_bielik.yaml`; the harness sends `cfg.model.temperature`) | 0.3 (the only sampling field the file sets) | no evaluation settings; the hosted widget uses 0.3 |
+| top_p | not sent (the harness has no top_p field; provider neutral value) | not set (neutral 1.0) | not stated |
+| output limit | none sent (no `max_tokens` on the agent path; bounded by the 32768 context) | not set | not stated; methodology section 5 asks for 16384 |
+| context window | 32768 (`config_bielik.yaml`) | n/a | 32768 on the Fabryka API |
+
+Sources: `config_bielik.yaml` and the harness config loader in this run;
+`generation_config.json` of `speakleash/Bielik-11B-v3.1-Instruct` at the pinned
+revision sets only temperature 0.3 (as recorded in
+`research/benchmarks/ifbench/README.md` and `research/benchmarks/ifeval/README.md`);
+methodology sections 3 and 5 in `benchmarks/docs/methodology.md`.
+
+## Tool use in the recorded traces
+
+Structured `tool_use` blocks appear in 192 of the 249 recorded traces
+(83 tasks x 3 trials); 57 traces have no tool call at all, including all three
+trials of tasks T102, T103 and T104, whose assistant text contains tool-call
+attempts written as plain text instead of structured calls. The committed
+per-trial file keeps only scores, so this count comes from the local trace
+files of the run, not from the committed artifact.
+
 ## Models
 - Bielik 11B v3.1: `bielik-11b-v3.1` via `https://fabryka.ai/v1` (context 32768).
 - Slayer 1B: `score: null`, `n: 0`. Claw-Eval General prompts exceed Slayer's 4096-token context window, so the model cannot run the benchmark (methodology section 8). The benchmark is not cut down to fit the model.

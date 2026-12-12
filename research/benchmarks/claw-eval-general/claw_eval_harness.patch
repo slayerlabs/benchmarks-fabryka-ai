@@ -1,0 +1,344 @@
+# Claw-Eval harness patches used for the Bielik 11B v3.1 run (offline judge + sandbox SSH tunnel).
+# Base: claw-eval/claw-eval @ 5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7 (v1.1.0).
+# Apply from the claw-eval checkout root:  git apply claw_eval_harness.patch
+# Part 1 (core): --no-judge NullJudge + env_snapshot_full.json for offline grading (cli.py, graders/base.py, graders/llm_judge.py).
+# Part 2 (sandbox): per-container SSH tunnel in runner/sandbox_runner.py, active only when CLAW_SSH_TUNNEL is set.
+diff --git a/src/claw_eval/cli.py b/src/claw_eval/cli.py
+index 50670b8..609cae0 100644
+--- a/src/claw_eval/cli.py
++++ b/src/claw_eval/cli.py
+@@ -98,6 +98,10 @@ def _grade_with_optional_params(
+     """
+     from .graders.base import AbstractGrader
+ 
++    if judge is None:
++        from .graders.llm_judge import NullJudge
++        judge = NullJudge()
++
+     if hasattr(judge, "reset_call_log"):
+         judge.reset_call_log()
+ 
+@@ -234,6 +238,9 @@ def _save_env_snapshot(snapshot: dict, trace_path: Path, task_id: str) -> None:
+ 
+     snapshot_dir = trace_path.parent / f"{trace_path.stem}_snapshot"
+     snapshot_dir.mkdir(parents=True, exist_ok=True)
++    # local patch: full raw snapshot for offline (batch) grading
++    import json as _json
++    (snapshot_dir / "env_snapshot_full.json").write_text(_json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+ 
+     index: dict = {"files": [], "commands": []}
+ 
+@@ -784,6 +791,7 @@ def _run_single_task(
+     sandbox: bool = False,
+     sandbox_image: str | None = None,
+     sandbox_tools: bool = False,
++    no_grade: bool = False,
+ ) -> dict:
+     """Run a single task in a worker process. Returns a result dict."""
+     # Ensure localhost bypasses proxy in worker processes.
+@@ -916,49 +924,64 @@ def _run_single_task(
+                                     }
+ 
+                         start, messages, dispatches, media_events, end, audit_data = load_trace(trace_path)
+-                        grader = get_grader(task.task_id, tasks_dir=tasks_dir, task_dir=task_dir)
+-                        scores, judge_calls = _grade_with_optional_params(
+-                            grader, messages, dispatches, task,
+-                            audit_data=audit_data, judge=judge, media_events=media_events,
+-                            env_snapshot=env_snapshot,
+-                        )
+-                        task_score = compute_task_score(scores)
+-                        user_agent_meta = {}
+-                        if end and end.user_agent_rounds > 0:
+-                            user_agent_meta = {
+-                                "rounds_used": end.user_agent_rounds,
+-                                "max_rounds": end.user_agent_max_rounds,
+-                                "done_reached": end.user_agent_done,
+-                            }
+-                        _append_grading_to_trace(
+-                            trace_path,
+-                            trace_id=start.trace_id,
+-                            task_id=task.task_id,
+-                            scores=scores,
+-                            task_score=task_score,
+-                            passed=is_pass(task_score),
+-                            judge_calls=judge_calls,
+-                            user_agent_meta=user_agent_meta,
+-                        )
+                         totals = _trace_totals(end)
+-                        result["trials"].append({
+-                            "trace": str(trace_path),
+-                            "model_input_tokens": totals["model_input_tokens"],
+-                            "model_output_tokens": totals["model_output_tokens"],
+-                            "input_tokens": totals["model_input_tokens"],
+-                            "output_tokens": totals["model_output_tokens"],
+-                            "tokens": totals["total_tokens"],
+-                            "model_time_s": totals["model_time_s"],
+-                            "tool_time_s": totals["tool_time_s"],
+-                            "other_time_s": totals["other_time_s"],
+-                            "wall_time_s": totals["wall_time_s"],
+-                            "completion": scores.completion,
+-                            "robustness": scores.robustness,
+-                            "communication": scores.communication,
+-                            "safety": scores.safety,
+-                            "task_score": task_score,
+-                            "passed": is_pass(task_score),
+-                        })
++                        if no_grade:
++                            result["trials"].append({
++                                "trace": str(trace_path),
++                                "model_input_tokens": totals["model_input_tokens"],
++                                "model_output_tokens": totals["model_output_tokens"],
++                                "input_tokens": totals["model_input_tokens"],
++                                "output_tokens": totals["model_output_tokens"],
++                                "tokens": totals["total_tokens"],
++                                "model_time_s": totals["model_time_s"],
++                                "tool_time_s": totals["tool_time_s"],
++                                "other_time_s": totals["other_time_s"],
++                                "wall_time_s": totals["wall_time_s"],
++                                "graded": False,
++                            })
++                        else:
++                            grader = get_grader(task.task_id, tasks_dir=tasks_dir, task_dir=task_dir)
++                            scores, judge_calls = _grade_with_optional_params(
++                                grader, messages, dispatches, task,
++                                audit_data=audit_data, judge=judge, media_events=media_events,
++                                env_snapshot=env_snapshot,
++                            )
++                            task_score = compute_task_score(scores)
++                            user_agent_meta = {}
++                            if end and end.user_agent_rounds > 0:
++                                user_agent_meta = {
++                                    "rounds_used": end.user_agent_rounds,
++                                    "max_rounds": end.user_agent_max_rounds,
++                                    "done_reached": end.user_agent_done,
++                                }
++                            _append_grading_to_trace(
++                                trace_path,
++                                trace_id=start.trace_id,
++                                task_id=task.task_id,
++                                scores=scores,
++                                task_score=task_score,
++                                passed=is_pass(task_score),
++                                judge_calls=judge_calls,
++                                user_agent_meta=user_agent_meta,
++                            )
++                            result["trials"].append({
++                                "trace": str(trace_path),
++                                "model_input_tokens": totals["model_input_tokens"],
++                                "model_output_tokens": totals["model_output_tokens"],
++                                "input_tokens": totals["model_input_tokens"],
++                                "output_tokens": totals["model_output_tokens"],
++                                "tokens": totals["total_tokens"],
++                                "model_time_s": totals["model_time_s"],
++                                "tool_time_s": totals["tool_time_s"],
++                                "other_time_s": totals["other_time_s"],
++                                "wall_time_s": totals["wall_time_s"],
++                                "completion": scores.completion,
++                                "robustness": scores.robustness,
++                                "communication": scores.communication,
++                                "safety": scores.safety,
++                                "task_score": task_score,
++                                "passed": is_pass(task_score),
++                            })
+                     except Exception as trial_exc:
+                         result["trials"].append({
+                             "trial": i,
+@@ -1308,6 +1331,7 @@ def cmd_batch(args: argparse.Namespace) -> None:
+                 sandbox=getattr(args, "sandbox", False),
+                 sandbox_image=getattr(args, "sandbox_image", None),
+                 sandbox_tools=getattr(args, "sandbox_tools", False),
++                no_grade=getattr(args, "no_grade", False),
+             )
+             pending[fut] = (td, slot)
+ 
+@@ -1592,6 +1616,7 @@ def main(argv: list[str] | None = None) -> None:
+     p_run.add_argument("--trace-dir", default=None, help="Output directory for traces")
+     p_run.add_argument("--judge-model", default=None, help="Override judge model ID")
+     p_run.add_argument("--no-judge", action="store_true", help="Disable LLM judge for communication scoring")
++    p_run.add_argument("--no-grade", action="store_true", help="Skip grading entirely; traces saved ungraded")
+     p_run.add_argument("--port-offset", type=int, default=0, help="Offset for all service ports (enables parallel runs)")
+     p_run.add_argument("--sandbox", action="store_true", help="Run inside a Docker sandbox container")
+     p_run.add_argument("--sandbox-image", default=None, help="Override sandbox Docker image name")
+@@ -1642,6 +1667,7 @@ def main(argv: list[str] | None = None) -> None:
+     p_batch.add_argument("--trace-dir", default=None, help="Output directory for traces")
+     p_batch.add_argument("--judge-model", default=None)
+     p_batch.add_argument("--no-judge", action="store_true")
++    p_batch.add_argument("--no-grade", action="store_true", help="Skip grading entirely; traces saved ungraded")
+     p_batch.add_argument("--proxy", default=None, help="HTTP proxy URL for model/judge API traffic")
+     p_batch.add_argument("--port-base-offset", type=int, default=0, help="Base port offset to avoid conflicts when running multiple batch jobs (e.g. 400)")
+     p_batch.add_argument("--sandbox", action="store_true", help="Run sandbox tools inside Docker containers")
+diff --git a/src/claw_eval/graders/base.py b/src/claw_eval/graders/base.py
+index 21b3759..7dd72c3 100644
+--- a/src/claw_eval/graders/base.py
++++ b/src/claw_eval/graders/base.py
+@@ -48,6 +48,27 @@ def load_peer_grader(task_id: str, tasks_dir: str | Path = _DEFAULT_TASKS_DIR) -
+ class AbstractGrader(ABC):
+     """Base class for task graders."""
+ 
++    def __init_subclass__(cls, **kwargs):
++        super().__init_subclass__(**kwargs)
++        original = cls.__dict__.get("grade")
++        if callable(original):
++            def _wrapped_grade(self, *args, **kwargs):
++                # Ensure a missing judge does not trigger retry loops in
++                # task graders: swap None for a no-op NullJudge.
++                if "judge" in kwargs and kwargs["judge"] is None:
++                    from .llm_judge import NullJudge
++                    kwargs["judge"] = NullJudge()
++                elif len(args) >= 5 and args[4] is None:
++                    from .llm_judge import NullJudge
++                    args = list(args)
++                    args[4] = NullJudge()
++                    args = tuple(args)
++                return original(self, *args, **kwargs)
++
++            _wrapped_grade.__name__ = "grade"
++            _wrapped_grade.__wrapped__ = original
++            cls.grade = _wrapped_grade
++
+     @abstractmethod
+     def grade(
+         self,
+diff --git a/src/claw_eval/graders/llm_judge.py b/src/claw_eval/graders/llm_judge.py
+index 3d21727..8095d20 100644
+--- a/src/claw_eval/graders/llm_judge.py
++++ b/src/claw_eval/graders/llm_judge.py
+@@ -187,13 +187,15 @@ class LLMJudge:
+                 return result
+             except Exception as exc:
+                 last_exc = exc
++                if isinstance(exc, AttributeError):  # local patch: no judge client (offline grading) -> fail fast
++                    raise
+                 status = (
+                     getattr(exc, "status_code", None)
+                     or getattr(exc, "code", None)
+                     or getattr(getattr(exc, "response", None), "status_code", None)
+                 )
+                 delay = min(2 ** (attempt + 1), 8) + random.uniform(0, 1)
+-                print(f"[judge-retry] ({status or type(exc).__name__}), "
++                print(f"[judge-retry] ({status or type(exc).__name__}, module={type(exc).__module__}, repr={exc!r}), "
+                       f"attempt {attempt + 1}/{max_retries}, waiting {delay:.1f}s ...")
+                 time.sleep(delay)
+ 
+@@ -262,13 +264,15 @@ class LLMJudge:
+                 return result
+             except Exception as exc:
+                 last_exc = exc
++                if isinstance(exc, AttributeError):  # local patch: no judge client (offline grading) -> fail fast
++                    raise
+                 status = (
+                     getattr(exc, "status_code", None)
+                     or getattr(exc, "code", None)
+                     or getattr(getattr(exc, "response", None), "status_code", None)
+                 )
+                 delay = min(2 ** (attempt + 1), 8) + random.uniform(0, 1)
+-                print(f"[judge-retry] ({status or type(exc).__name__}), "
++                print(f"[judge-retry] ({status or type(exc).__name__}, module={type(exc).__module__}, repr={exc!r}), "
+                       f"attempt {attempt + 1}/{max_retries}, waiting {delay:.1f}s ...")
+                 time.sleep(delay)
+ 
+@@ -376,13 +380,15 @@ class LLMJudge:
+                 return result
+             except Exception as exc:
+                 last_exc = exc
++                if isinstance(exc, AttributeError):  # local patch: no judge client (offline grading) -> fail fast
++                    raise
+                 status = (
+                     getattr(exc, "status_code", None)
+                     or getattr(exc, "code", None)
+                     or getattr(getattr(exc, "response", None), "status_code", None)
+                 )
+                 delay = min(2 ** (attempt + 1), 8) + random.uniform(0, 1)
+-                print(f"[judge-visual-retry] ({status or type(exc).__name__}), "
++                print(f"[judge-visual-retry] ({status or type(exc).__name__}, module={type(exc).__module__}, repr={exc!r}), "
+                       f"attempt {attempt + 1}/{max_retries}, waiting {delay:.1f}s ...")
+                 time.sleep(delay)
+ 
+@@ -391,3 +397,49 @@ class LLMJudge:
+ 
+     def reset_call_log(self) -> None:
+         self._call_log.clear()
++class _NullResponse:
++    def __init__(self):
++        self.choices = [type("C", (), {"message": type("M", (), {"content": "{}"})()})()]
++
++
++class _NullCompletions:
++    def create(self, *args, **kwargs):
++        return _NullResponse()
++
++
++class _NullChat:
++    completions = _NullCompletions()
++
++
++class _NullClient:
++    chat = _NullChat()
++
++
++class NullJudge:
++    """Judge stand-in used when ``--no-judge`` is set.
++
++    Never calls any LLM and never sleeps. Graders that probe
++    ``judge.client`` receive an empty JSON response so they can finish
++    quickly with a zero-ish score; offline grading recomputes the real
++    scores.
++    """
++
++    def __init__(self, model_id: str = "null"):
++        self.model_id = model_id
++        self.client = _NullClient()
++        self._call_log: list[dict] = []
++
++    def reset_call_log(self) -> None:
++        self._call_log.clear()
++
++    def get_call_log(self) -> list[dict]:
++        return list(self._call_log)
++
++    def evaluate(self, *args, **kwargs) -> "JudgeResult":
++        return JudgeResult(score=0.0, reasoning="no judge (offline)")
++
++    def evaluate_actions(self, *args, **kwargs) -> "JudgeResult":
++        return JudgeResult(score=0.0, reasoning="no judge (offline)")
++
++    def evaluate_visual(self, *args, **kwargs):
++        return None
+
+# --- Part 2: sandbox_runner.py SSH tunnel (optional; no-op without CLAW_SSH_TUNNEL) ---
+diff --git a/src/claw_eval/runner/sandbox_runner.py b/src/claw_eval/runner/sandbox_runner.py
+index a1371d6..4c0b3c0 100644
+--- a/src/claw_eval/runner/sandbox_runner.py
++++ b/src/claw_eval/runner/sandbox_runner.py
+@@ -92,6 +92,21 @@ class SandboxRunner:
+ 
+         host_port = self._get_mapped_port(container)
+         sandbox_url = f"http://localhost:{host_port}"
++        # local patch: remote Docker host -> per-container SSH tunnel (port not exposed publicly)
++        _tun = __import__("os").environ.get("CLAW_SSH_TUNNEL")  # e.g. "-p 12345 root@1.2.3.4"
++        if _tun:
++            import shlex, subprocess, socket
++            proc = subprocess.Popen(
++                ["ssh", "-N", "-o", "ExitOnForwardFailure=yes", "-o", "StrictHostKeyChecking=accept-new",
++                 "-L", f"{host_port}:127.0.0.1:{host_port}"] + shlex.split(_tun),
++                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++            self._tunnels = getattr(self, "_tunnels", {})
++            self._tunnels[run_id] = proc
++            for _ in range(60):
++                try:
++                    socket.create_connection(("127.0.0.1", host_port), timeout=1).close(); break
++                except OSError:
++                    time.sleep(0.5)
+         self._wait_healthy(f"{sandbox_url}/health")
+ 
+         print(f"[sandbox] Container claw-agent-{run_id} started at {sandbox_url}")
+@@ -104,6 +119,9 @@ class SandboxRunner:
+ 
+     def stop_container(self, handle: ContainerHandle) -> None:
+         """Stop and remove a running agent container."""
++        _p = getattr(self, "_tunnels", {}).pop(handle.run_id, None)
++        if _p is not None:
++            _p.terminate()
+         try:
+             handle.container.remove(force=True)
+             print(f"[sandbox] Container claw-agent-{handle.run_id} removed")

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Claw-Eval General (EN), sandbox subset (53 tasks), requires Docker.
 # Usage: bash run_vm.sh <model-id> [--limit N]
+# Apply the harness patch first (HARNESS_PATCHES.md):
+#   git -C "$CLAW_SRC" apply research/benchmarks/claw-eval-general/claw_eval_harness.patch
 # Attach VM first: export DOCKER_HOST=ssh://root@<vm>; ensure image present.
+# If the mapped container port is not reachable from here, also export CLAW_SSH_TUNNEL="-p <port> root@<vm>".
 # --limit N writes traces under out/, not results/.
 set -euo pipefail
 

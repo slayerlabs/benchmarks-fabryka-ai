@@ -27,6 +27,7 @@ Secondary (Bielik 11B v3.1): mean task score 32.1 +/- 1.9 (cluster-robust SE ove
 - `grade_batches.py` - rebuilds judge requests from saved traces and submits Anthropic Message Batches.
 - `summarize.py` - applies judge results and writes `results/bielik-11b-v3.1.json` and `.jsonl.gz`.
 - `HARNESS_PATCHES.md` - local claw-eval harness patches used for `--no-judge` and offline grading.
+- `claw_eval_harness.patch` - vendored harness patch (apply with `git -C "$CLAW_SRC" apply ...`; see `HARNESS_PATCHES.md`).
 - `results/bielik-11b-v3.1.json` - final result with settings and deviations.
 - `results/bielik-11b-v3.1.jsonl.gz` - one row per task trial: `task_id`, `trial`, `score`. Raw model outputs are not included.
 

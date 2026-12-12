@@ -39,6 +39,29 @@ Harness (outside this repo):
 In this repo:
 - `research/benchmarks/claw-eval-general/grade_batches.py`
 
-The exact harness diff was applied in the local claw-eval checkout used for the
-run and is not vendored here; this file records the patch intent and touched
-files.
+The exact harness diff is vendored in `claw_eval_harness.patch` (this
+directory). Apply it to a clean checkout of the pinned harness commit before
+running `run.sh` or `run_vm.sh`:
+
+```bash
+git -C "$CLAW_SRC" checkout 5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7
+git -C "$CLAW_SRC" apply research/benchmarks/claw-eval-general/claw_eval_harness.patch
+git -C "$CLAW_SRC" diff --stat   # cli.py, graders/base.py, graders/llm_judge.py, runner/sandbox_runner.py
+```
+
+## Problem 3 - sandbox tasks on a remote Docker host
+
+For the sandbox subset the Docker daemon ran on a VM (`DOCKER_HOST` over SSH)
+and the mapped container port was not reachable directly. The second part of
+`claw_eval_harness.patch` (`src/claw_eval/runner/sandbox_runner.py`) opens a
+per-container SSH tunnel (`CLAW_SSH_TUNNEL`, e.g. `-p <port> root@<vm>`) and
+closes it when the container stops. It is a no-op when `CLAW_SSH_TUNNEL` is
+unset, so a local Docker host does not need it.
+
+## Files changed
+
+Harness (outside this repo), all in `claw_eval_harness.patch`:
+- `src/claw_eval/cli.py`
+- `src/claw_eval/graders/base.py`
+- `src/claw_eval/graders/llm_judge.py`
+- `src/claw_eval/runner/sandbox_runner.py` (SSH tunnel, only with `CLAW_SSH_TUNNEL`)

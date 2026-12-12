@@ -2,8 +2,10 @@
 # Claw-Eval General (EN), mock-service subset (30 tasks).
 # Usage: bash run.sh <model-id> [--limit N]
 #   --limit N  smoke test: first N mock tasks, 1 trial unless TRIALS is set, traces written under out/, not results/.
-# Full reproduction needs a local claw-eval checkout, the patched harness from HARNESS_PATCHES.md,
-# FABRYKA_API_KEY (or FABRYKA_ENV_FILE), and the official judge offline flow (grade_batches.py + summarize.py).
+# Full reproduction needs a local claw-eval checkout at 5680b8b11ff2ee5dd2b07b89086a29a5c5c984d7
+# with the vendored harness patch applied first (see HARNESS_PATCHES.md):
+#   git -C "$CLAW_SRC" apply research/benchmarks/claw-eval-general/claw_eval_harness.patch
+# plus FABRYKA_API_KEY (or FABRYKA_ENV_FILE), and the official judge offline flow (grade_batches.py + summarize.py).
 # Sandbox tasks (53) are run via run_vm.sh after a Docker VM is attached.
 set -euo pipefail
 
