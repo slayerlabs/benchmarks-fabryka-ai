@@ -91,6 +91,7 @@ recorded as a deviation.
 | Model steps | 250 per task | [LFM3 card](https://huggingface.co/LiquidAI/LFM3-1.7B) "up to 250 turns"; enforced with OpenCode v1 `agent.build.steps` |
 | Temperature | 0.6 | LFM3 card setting; deviation: Bielik's own `generation_config.json` sets temperature 0.3 (methodology section 3) |
 | top_p | 0.95 | same |
+| Bielik `generation_config.json` (pinned revision) | temperature 0.3 only; top_p not set (neutral 1.0) | `speakleash/Bielik-11B-v3.1-Instruct` at the pinned revision, as recorded in `research/benchmarks/ifbench/README.md`; the Bielik card lists no evaluation settings. Methodology section 3 requires the model's own recommendation first, so 0.6/0.95 above is a deviation from the Bielik setting, taken from the LFM3 card instead (see run.sh) |
 | Context window | 32768 tokens | Fabryka/Bielik limit |
 | Output cap per turn | 8192 tokens | **our choice** to leave prompt room; LFM3 card uses no separate cap |
 | Attempts | 1 | pass@1, official SWE-bench protocol |
@@ -142,6 +143,17 @@ re-ran cleanly and scored 0; `scikit-learn__scikit-learn-14710` hit
 9. **Retries**: infrastructure errors can be retried up to 2 times. A trial
    that times out may be scored or retried depending on Harbor's error
    classification; this is recorded in the job logs.
+10. **Tool use**: in the committed per-task file only 11 of 500 trials contain
+    recognised tool calls (35 calls in total); 81 of the remaining trials
+    contain shell commands written as a code block in the answer text instead
+    of tool calls, and 3 trials contain tool-call markup written as plain
+    text. The same model under the Claw-Eval harness (PR #373) emits
+    structured tool calls in most traces, and a direct API test with
+    `tool_choice` set returned correct `tool_calls`, so the low rate here is
+    a property of this Harbor/OpenCode/Fabryka integration, not only of the
+    model. The single resolved trial is one of the 11 trials with tool calls.
+    See `DIAGNOZA_377.md` in the SWE-bench Multilingual PR for the shared
+    diagnosis.
 
 These deviations mean the Bielik score is **not directly comparable** to the
 LFM3-1.7B 43.40 without qualification.
