@@ -35,6 +35,25 @@ It follows [`benchmarks/docs/methodology.md`](../../../benchmarks/docs/methodolo
   system prompt/reasoning/seed/truncation count: not fully recorded in committed artifacts;
   `results/bielik-11b-v3.1.json` marks them as `unknown` with reasons.
 
+## Generation settings vs the Bielik recommendation
+
+| setting | used in this run | Bielik `generation_config.json` (pinned revision) | Bielik model card |
+|---|---|---|---|
+| temperature | not set anywhere (see below) | 0.3 (the only sampling field the file sets) | no evaluation settings; the hosted widget uses 0.3 |
+| top_p | not set anywhere (see below) | not set (neutral 1.0) | not stated |
+| output limit | 8192 tokens per turn (`maxTokens` in the OpenClaw provider config) | not set | not stated; methodology section 5 asks for 16384 |
+
+Why temperature and top_p stay `unknown`: all 492 trial `config.json` files of
+the three Harbor jobs (full run and both reruns) and the OpenClaw provider
+config written into every trial's `agent/command-0/command.txt` pass only the
+model id, `reasoning: false`, `contextWindow` 32768 and `maxTokens` 8192. No
+temperature or top_p appears in any of them (the word "temperature" occurs
+only inside task texts), and trial logs do not echo request parameters, so the
+value applied by OpenClaw or the Fabryka API default is not recorded anywhere.
+The same applies to top_k, dtype, quantization, serving stack, hardware,
+chat template, system prompt and seed: `unknown` in
+`results/bielik-11b-v3.1.json`, with the reason given there.
+
 ## Metric
 
 - Primary: **Avg@3**. For each task, average the 3 trial scores; report the mean of
