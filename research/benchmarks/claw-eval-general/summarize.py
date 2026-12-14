@@ -106,7 +106,10 @@ class BatchJudge:
             t = self.queue[self.pos]
             self.pos += 1
             return t
-        return "{}"
+        raise RuntimeError(
+            f"judge result queue exhausted after {self.pos} call(s); "
+            "a missing judge result is an error, not a zero score"
+        )
 
     @staticmethod
     def _parse(text):
@@ -120,13 +123,21 @@ class BatchJudge:
             raw = m.group(0)
         try:
             obj = json.loads(raw)
-            score = float(obj.get("score", 0.0))
+        except Exception:
+            obj = None
+        if isinstance(obj, dict) and "score" in obj:
+            try:
+                score = float(obj["score"])
+            except (TypeError, ValueError) as e:
+                raise ValueError(
+                    f"judge result has non-numeric score: {obj['score']!r}"
+                ) from e
             reasoning = str(obj.get("reasoning", ""))
             return max(0.0, min(1.0, score)), reasoning
-        except Exception:
-            sm = re.search(r'"score"\s*:\s*([0-9.]+)', raw)
-            score = float(sm.group(1)) if sm else 0.0
-            return max(0.0, min(1.0, score)), raw[:200]
+        sm = re.search(r'"score"\s*:\s*([0-9.]+)', raw)
+        if sm:
+            return max(0.0, min(1.0, float(sm.group(1)))), raw[:200]
+        raise ValueError(f"judge result has no numeric score: {raw[:120]!r}")
 
     def reset_call_log(self):
         self._call_log.clear()

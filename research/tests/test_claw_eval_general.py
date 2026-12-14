@@ -7,9 +7,12 @@ Run: python -m pytest research/tests/test_claw_eval_general.py
 
 from __future__ import annotations
 
+import ast
 import gzip
 import json
 import math
+import re
+import types
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parents[1] / "benchmarks" / "claw-eval-general"
@@ -127,6 +130,60 @@ def test_packaging_requirements():
 
     harness = (BENCH / "HARNESS_PATCHES.md").read_text(encoding="utf-8")
     assert "open('/dev/null')" not in harness
+
+
+def _batchjudge_methods():
+    """Extract BatchJudge._next/_parse without importing summarize.py.
+
+    summarize.py exits at import time unless CLAW_SRC points at a claw-eval
+    checkout, which CI does not have; the two methods are pure enough to
+    exec from the AST.
+    """
+    src = (BENCH / "summarize.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    cls = next(
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.ClassDef) and n.name == "BatchJudge"
+    )
+    wanted = {}
+    for node in cls.body:
+        if isinstance(node, ast.FunctionDef) and node.name in {"_next", "_parse"}:
+            seg = ast.get_source_segment(src, node)
+            assert seg is not None
+            lines = seg.splitlines()
+            indent = len(lines[0]) - len(lines[0].lstrip())
+            wanted[node.name] = "\n".join(
+                line[indent:] if len(line) >= indent else line for line in lines
+            )
+    ns: dict = {"re": re, "json": json}
+    exec(wanted["_next"], ns)
+    exec(wanted["_parse"], ns)
+    return ns["_next"], ns["_parse"]
+
+
+def test_batchjudge_missing_result_is_error_not_zero():
+    import pytest
+
+    _, parse = _batchjudge_methods()
+    # A present, numeric score still parses - including a legitimate 0.0.
+    assert parse('{"score": 0.0, "reasoning": "bad"}') == (0.0, "bad")
+    assert parse('{"score": 0.75, "reasoning": "ok"}') == (0.75, "ok")
+    # Missing / empty / non-numeric score is an error, never a silent 0.
+    for bad in ("{}", '{"reasoning": "no score here"}', "not json at all",
+                '{"score": null}', '{"score": "high"}'):
+        with pytest.raises(ValueError):
+            parse(bad)
+
+
+def test_batchjudge_exhausted_queue_is_error_not_zero():
+    import pytest
+
+    nxt, _ = _batchjudge_methods()
+    fake = types.SimpleNamespace(queue=['{"score": 0.5}'], pos=0)
+    assert nxt(fake) == '{"score": 0.5}'
+    with pytest.raises(RuntimeError):
+        nxt(fake)
 
 
 if __name__ == "__main__":
