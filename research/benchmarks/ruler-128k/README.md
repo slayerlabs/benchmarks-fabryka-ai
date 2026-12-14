@@ -198,7 +198,7 @@ Results files and their sha256 (`results/results.sha256.json`):
   (920787d4, as declared) predate this: their results have `provenance.generation: null` with the reason, the
   sampling read from the pinned `generation_config.json` at summary time, and the input sha256 taken at their first
   summary, not when the files were written; each missing record is a line in the result's `warnings`. What is known
-  of their generation is in `provenance.generation_declared` (`declared_provenance.json`, Amendments 7 and 8). The
+  of their generation is in `provenance.generation_declared` (`declared_provenance.json`, Amendments 7, 8 and 10). The
   LFM3-1.7B run was declared as started from d45c3509, which its out dir contradicts: it comes from ca6e0254…8377fa9a
   (run.sh 99ceb343, predict.py b9d407cb), inferred from the record schema (no `counted_prompt_tokens`) and
   the time of run.json (8 minutes before d45c3509). Its requests were the same, so no number moves.
@@ -285,6 +285,14 @@ Results files and their sha256 (`results/results.sha256.json`):
   now fetches the GitHub essays at commit `78774ab3`, checks their sha256 and, after data generation, that every
   essay haystack is a prefix of them (`haystack.py`, Amendment 9). `compare.py` still compares the whole files,
   flags the difference and refuses an R2 test on different files.
+- **The ONERULER "none" wording, exploratory** (not part of the 13 tasks). ONERULER (arXiv 2503.01996) shows that
+  merely telling the model "if no such number exists, answer 'none'" — even when the needle is always present —
+  drops aggregate NIAH accuracy by ~32% at 128K. `bash run.sh <model> --none` reproduces that ablation on
+  `niah_single_2` (essay, words key, numbers value) as a separate task `niah_single_2_none` in `out/<model>-none/`:
+  the base data, answer and scorer are unchanged, only the question gains the sentence. Its result
+  (`none_comparison.json`: n, base vs none score, the drop with its paired SE over the samples both tasks answered
+  and the verdict, per length) changes no published number and is excluded from
+  the headline and the 13-task means (`none_variant.py`, `ruler.py` maps the task to base `niah`).
 
 ## Errors
 
