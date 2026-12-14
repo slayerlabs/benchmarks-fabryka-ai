@@ -116,8 +116,14 @@ The full 500-task run produced 1 resolved task. Two trials raised infrastructure
 exceptions and were retried: `sphinx-doc__sphinx-7454` (`NonZeroAgentExitCodeError`)
 re-ran cleanly and scored 0; `scikit-learn__scikit-learn-14710` hit
 `VerifierTimeoutError` three times (3000 s, 3000 s, then 6000 s with
-`--timeout-multiplier 2.0`) and is stored with `unscored: true`. Result:
-`0.2004%` pass@1, binomial stderr `0.2002%`, `n = 499`.
+`--timeout-multiplier 2.0`) and is stored with `unscored: true`. The raw
+recompute of the committed per-task file is `0.2004%` pass@1 (1 resolved),
+binomial stderr `0.2002%`, `n = 499`. The published status is `not run`
+(score: null) per methodology section 8: deviation 10 below attributes the
+near-absent tool use to our agent-integration setup, so this raw score must
+not enter a results table as a model score, and a `--limit 5` smoke run has
+not been run yet. A corrected rerun requires a limit-5 smoke run showing
+recognised tool calls first.
 
 ## Deviations from the LFM3-1.7B card
 
@@ -149,11 +155,13 @@ re-ran cleanly and scored 0; `scikit-learn__scikit-learn-14710` hit
     of tool calls, and 3 trials contain tool-call markup written as plain
     text. The same model under the Claw-Eval harness (PR #373) emits
     structured tool calls in most traces, and a direct API test with
-    `tool_choice` set returned correct `tool_calls`, so the low rate here is
-    a property of this Harbor/OpenCode/Fabryka integration, not only of the
-    model. The single resolved trial is one of the 11 trials with tool calls.
-    See `DIAGNOZA_377.md` in the SWE-bench Multilingual PR for the shared
-    diagnosis.
+    `tool_choice` set returned correct `tool_calls`. Per the diagnosis of the
+    same stack on SWE-bench Multilingual (PR #377, `DIAGNOZA_377.md`), this
+    near-absent tool use is attributed to our agent-integration setup (the
+    Harbor/OpenCode/Fabryka request path), not established as model behaviour;
+    that is why the published status is `not run` rather than a score (see
+    "Grading and summary"). The single resolved trial is one of the 11 trials
+    with tool calls.
 
 These deviations mean the Bielik score is **not directly comparable** to the
 LFM3-1.7B 43.40 without qualification.

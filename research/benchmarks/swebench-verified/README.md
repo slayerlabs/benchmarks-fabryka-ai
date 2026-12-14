@@ -19,18 +19,23 @@ interfaces, recomputation tooling, and the committed per-task results.
 
 | model | how it runs | % resolved | stderr | n | date | status |
 |---|---|---:|---:|---:|---|---|
-| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via Harbor/OpenCode on Docker VM | 0.20 | 0.20 | 499 | 2026-12-03 | final |
+| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via Harbor/OpenCode on Docker VM | not run | null | null | 2026-12-03 | not run |
 | LiquidAI LFM3-1.7B (model card) | OpenCode, up to 250 turns, 262144 context | 43.40 | - | 500 | - | reference |
 | Slayer 1B (`slayer-1b`) | not run: 4096-token context | null | null | null | - | null |
 
-The Bielik score is `100 * resolved / n` (1 resolved of 499 scored) with the binomial
-standard error from `recompute_swebench.py`. Infrastructure failures are retried and
+The raw per-task file recomputes to 1 resolved of 499 scored (`100 * resolved / n`,
+binomial standard error from `recompute_swebench.py`), but the published row above
+is **`not run`** with `score: null`: per the diagnosis in PR #377
+(`DIAGNOZA_377.md` there), this near-absent tool use is attributed to our
+agent-integration setup (the Harbor/OpenCode/Fabryka request path), not
+established as model behaviour, so the raw score must not enter a results table
+as a model score (see `Behaviour` below). Infrastructure failures are retried and
 never scored as wrong answers (methodology section 8): one task was re-run and scored,
 and `scikit-learn__scikit-learn-14710` timed out in the verifier three times (up to
-6000 s) and is unscored, so n = 499. It uses a 32768-token context and a pinned
-OpenCode/Harbor stack, so it is **not directly comparable** to the LFM3-1.7B
-model-card 43.40 (OpenCode, up to 250 turns, 256K context); see `PROTOCOL.md`
-for deviations.
+6000 s) and is unscored, so the raw recompute has n = 499. The run uses a
+32768-token context and a pinned OpenCode/Harbor stack, so it is **not directly
+comparable** to the LFM3-1.7B model-card 43.40 (OpenCode, up to 250 turns, 256K
+context); see `PROTOCOL.md` for deviations.
 
 ## Behaviour
 
@@ -50,8 +55,13 @@ Tool calls that did occur: `bash` 11, `read` 12, `edit` 4, `glob` 3, `grep` 3,
 `task` 2. The single resolved task is `django__django-7530`.
 
 A separate direct API test (`tool_choice` set to `auto` and `required`) returned
-correct `tool_calls`, so the low score reflects model behaviour inside OpenCode,
-not a lack of tool-call support in the API.
+correct `tool_calls`, and the same model emits structured tool calls in most
+Claw-Eval traces (PR #373). Per the diagnosis of the same stack on
+SWE-bench Multilingual (PR #377, `DIAGNOZA_377.md`), this near-absent tool use is
+attributed to our agent-integration setup (the Harbor/OpenCode/Fabryka request
+path), not established as model behaviour, which is why the row above is
+`not run` rather than a published score. The single resolved task is one of the
+11 trials with recognised tool calls.
 
 ## Artifacts
 
@@ -68,9 +78,11 @@ not a lack of tool-call support in the API.
   trajectories.
 - `results/bielik-11b-v3.1.json` - result in the benchmark methodology format.
 - `results/slayer-1b.json` - null result per methodology section 8.
-- `research/tests/test_swebench_verified.py` - offline test: recompute
-  reproduces the committed score/stderr from `results/bielik-11b-v3.1.jsonl.gz`,
-  and `count_truncated.py` counts `length` steps on a synthetic job directory.
+- `research/tests/test_swebench_verified.py` - offline tests: the raw recompute
+  of `results/bielik-11b-v3.1.jsonl.gz`, the published `not run` status in
+  `results/bielik-11b-v3.1.json` and its agreement with this README and
+  `PROTOCOL.md`, a missing reward is an error rather than a zero, and
+  `count_truncated.py` counts `length` steps on a synthetic job directory.
 
 ## Truncated responses
 
@@ -93,8 +105,10 @@ python research/benchmarks/swebench-verified/count_truncated.py <harbor-job-dir>
 bash research/benchmarks/swebench-verified/run.sh bielik-11b-v3.1 --recompute
 ```
 
-`--recompute` reads the committed per-task file and prints score/stderr/n without
-running the model (the same as calling `recompute_swebench.py` directly).
+`--recompute` reads the committed per-task file and prints the raw score/stderr/n
+without running the model (the same as calling `recompute_swebench.py` directly);
+it does not overwrite the published `not run` status in
+`results/bielik-11b-v3.1.json`.
 
 ## Run and smoke check
 

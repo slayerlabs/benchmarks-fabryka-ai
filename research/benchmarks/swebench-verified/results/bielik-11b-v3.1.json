@@ -2,11 +2,12 @@
   "benchmark": "SWE-bench Verified",
   "model": "bielik-11b-v3.1",
   "metric": "% resolved (pass@1)",
-  "score": 0.2004,
-  "stderr": 0.2002,
-  "n": 499,
+  "score": null,
+  "stderr": null,
+  "n": null,
   "date": "2026-12-03",
-  "status": "final",
+  "status": "not run",
+  "reason": "agent-setup failure: 97.8% of trials made no tool call (11/500 with recognised calls); see DIAGNOZA_377.md in PR #377",
   "harness": "harbor-framework/harbor @ v0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9), swebench-verified@1.0, harbor-datasets @ 86723674f04e4209ac479d0fb75d9d9f44b4377e",
   "data": "SWE-bench/SWE-bench_Verified, split test, 500 tasks",
   "settings": {
@@ -64,6 +65,7 @@
     "Output capped at 8192 tokens per turn because the context window is 32768; the LFM3 card has no separate output cap.",
     "Serving stack, precision, quantization, hardware, chat template and seed are not exposed/recorded (unknown).",
     "Decoding: temperature 0.6 and top_p 0.95 from the LFM3-1.7B card, not Bielik's own setting (generation_config.json: temperature 0.3, top_p 1.0) required by benchmarks/docs/methodology.md section 3.",
-    "Not directly comparable to the LFM3-1.7B SWE-bench Verified 43.40 due to context/harness/serving deviations."
+    "Not directly comparable to the LFM3-1.7B SWE-bench Verified 43.40 due to context/harness/serving deviations.",
+    "Published status is \"not run\" (score: null) per methodology section 8: the raw per-task file recomputes to 1/499 resolved (0.2004%), but the near-absent tool use is attributed to our agent-integration setup (see PROTOCOL.md deviation 10 and DIAGNOZA_377.md in PR #377), so the raw score must not enter a results table as a model score. A corrected rerun requires a limit-5 smoke run showing recognised tool calls first."
   ]
 }
