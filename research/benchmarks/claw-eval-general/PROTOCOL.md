@@ -43,11 +43,16 @@ methodology sections 3 and 5 in `benchmarks/docs/methodology.md`.
 ## Tool use in the recorded traces
 
 Structured `tool_use` blocks appear in 192 of the 249 recorded traces
-(83 tasks x 3 trials); 57 traces have no tool call at all, including all three
-trials of tasks T102, T103 and T104, whose assistant text contains tool-call
-attempts written as plain text instead of structured calls. The committed
-per-trial file keeps only scores, so this count comes from the local trace
-files of the run, not from the committed artifact.
+(83 tasks x 3 trials); 50 traces have no tool call at all, and 7 traces
+(T102_xss_filter 3/3 trials, T103_schema_migration 3/3, T104_packet_decoder
+1/3 - the other two T104 trials have structured `Write` calls) contain
+tool-call attempts written as plain text instead of structured calls.
+Diagnosis: `DIAGNOZA_373_T102_T104.md` (the model generated intended `Write`
+calls as Hermes markup with invalid JSON - unescaped quotes and literal
+newlines in the arguments - which neither the provider parser nor the
+harness XML fallback could convert). The committed per-trial file keeps
+only scores, so this count comes from the local trace files of the run,
+not from the committed artifact.
 
 ## Models
 - Bielik 11B v3.1: `bielik-11b-v3.1` via `https://fabryka.ai/v1` (context 32768).
