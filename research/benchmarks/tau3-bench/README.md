@@ -115,12 +115,12 @@ In the 20-task probe the contrast was larger (about 53 against 43 words per mess
 shrank in the full run. **Hypothesis, not tested:** the longer Haiku conversations, in which it also gives all
 details at once and sometimes adds facts the scenario does not contain, push Bielik into a longer context where it
 more often answers in a few words or in Polish and loses the thread, which would explain a higher pass rate with
-Sonnet in retail and telecom and no difference in the short airline conversations. The data cannot separate this from
+Sonnet in retail (the telecom gap is noise) and no difference in the short airline conversations. The data cannot separate this from
 agent randomness. What the numbers support: Sonnet minus Haiku is +13.40 ± 5.41 (z = 2.48, borderline) in retail, +6.19 ± 3.15
 (z = 1.97, noise) in telecom and +0.00 ± 5.71 (z = 0.00, noise) in airline, so the simulator can move a domain score by
 more than its SE, and the main result is a Haiku-simulator number.
 
-**Open: banking_knowledge with Sonnet.** Not measured (cost), planned for about 6 December. A team member with free
+**Open: banking_knowledge with Sonnet.** Not measured (cost). A team member with free
 Anthropic credits can run it:
 
 ```bash

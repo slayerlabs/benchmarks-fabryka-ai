@@ -100,3 +100,11 @@ def test_readme_hand_typed_numbers():
     assert f"| {h['words_per_customer_message']:.1f} | {s['words_per_customer_message']:.1f} |" in text
     assert f"| {h['simulations_with_polish_agent_message']} | {s['simulations_with_polish_agent_message']} |" in text
     assert f"| {h['agent_replies_of_5_words_or_less']} of {h['agent_messages']} | {s['agent_replies_of_5_words_or_less']} of {s['agent_messages']} |" in text
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
+    sys.exit(0)
