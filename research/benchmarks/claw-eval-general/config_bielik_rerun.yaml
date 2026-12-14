@@ -1,0 +1,25 @@
+# Bielik 11B v3.1 rerun settings (round 2, after the temperature-0.0 run):
+# temperature 0.3 from generation_config.json (methodology section 3) and a
+# 16384-token output cap (methodology section 5). The harness provider has
+# no max_tokens field, so the cap is sent through extra_body, which the
+# OpenAI client merges into the request body. Verify in the smoke run that
+# the endpoint honours it (finish reason / usage) before the full rerun;
+# config_bielik.yaml stays untouched as the record of the completed run.
+model:
+  api_key: ${FABRYKA_API_KEY}
+  base_url: https://fabryka.ai/v1
+  model_id: bielik-11b-v3.1
+  context_window: 32768
+  temperature: 0.3
+  extra_body:
+    max_tokens: 16384
+
+judge:
+  enabled: false
+
+defaults:
+  trace_dir: traces
+  tasks_dir: ${CLAW_TASKS_DIR}
+
+sandbox:
+  enabled: false
