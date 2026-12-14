@@ -52,7 +52,9 @@ applies the test patch, runs the repository's test command, and writes reward
   working-tree change. Tests are hidden from the agent.
 - Resolved: all `FAIL_TO_PASS` tests pass and all `PASS_TO_PASS` tests pass.
 - Metric: **% resolved (pass@1)**, `100 * resolved / n`, `n = 300` in the full
-  run and `n = 299` scored after the one unscored API rejection.
+  run and `n = 299` scored after the one unscored API rejection. These counts
+  describe the raw committed per-task file; the published Bielik row is
+  `not run` with `score: null` (see "Grading and summary" below).
 - Standard error: per-task rewards `x_i` in {0, 1}:
 
   ```
@@ -120,8 +122,14 @@ and again in `out_ml_retry1`: the Fabryka API returned HTTP 400
 "type":"invalid_request_error"}}` for that request. This is an API-side
 rejection, not a model answer, so the task is stored with `unscored: true`,
 `reward: null`, `retried: true`, `attempts: 2` and an `exception` description.
-Result: `0.0000%` pass@1, binomial stderr `0.0000%`, 95% Wilson upper bound
-`1.2685%`, `n = 299`.
+Raw recompute of the committed file gives `0.0000%` pass@1, binomial stderr
+`0.0000%`, 95% Wilson upper bound `1.2685%`, `n = 299`. The published status is
+nevertheless **`not run`** (`score: null`, `stderr: null`, `n: null` in
+`results/bielik-11b-v3.1.json`, reason "agent-setup failure: 92% of trials
+made no tool call; see `DIAGNOZA_377.md`"): the diagnosis attributes the
+near-absent tool use to our agent-integration setup, so this raw 0/299 must
+not enter a results table as a model score. A corrected rerun is gated on a
+limit-5 smoke run showing recognised tool calls (see `DIAGNOZA_377.md`).
 
 ## Deviations from the LFM3-1.7B card
 
@@ -155,7 +163,9 @@ Result: `0.0000%` pass@1, binomial stderr `0.0000%`, 95% Wilson upper bound
     emits structured tool calls in most traces. `DIAGNOZA_377.md` gives the
     counts and the verdict: an agent-integration configuration error on our
     side, so this 0/299 must not enter a results table until a corrected
-    run (limit-5 smoke first) reproduces tool use.
+    run (limit-5 smoke first) reproduces tool use. The published Bielik row
+    is therefore marked `not run` with `score: null` (methodology section 8),
+    with the reason recorded in `results/bielik-11b-v3.1.json`.
 
 These deviations mean the Bielik score is **not directly comparable** to the
 LFM3-1.7B 23.00 without qualification.

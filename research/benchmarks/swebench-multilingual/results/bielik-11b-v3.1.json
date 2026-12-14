@@ -2,14 +2,11 @@
   "benchmark": "SWE-bench Multilingual",
   "model": "bielik-11b-v3.1",
   "metric": "% resolved (pass@1)",
-  "score": 0.0,
-  "stderr": 0.0,
-  "n": 299,
-  "resolved": 0,
-  "wilson95_upper_pct": 1.2685,
-  "wilson95_upper_method": "95% Wilson score interval upper bound, z=1.959964",
+  "score": null,
+  "stderr": null,
+  "n": null,
   "date": "2026-12-03",
-  "status": "final",
+  "status": "not run",
   "harness": "harbor-framework/harbor @ v0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9), swebench_multilingual@1.0, harbor-datasets @ 61366953049fd63a7dff54f67193bf39f5d1cde6",
   "data": "SWE-bench/SWE-bench_Multilingual, split test, 300 tasks",
   "settings": {
@@ -50,6 +47,8 @@
     "The Fabryka API account header x-fabryka-account-concurrency-limit was 4 while the run used concurrency 6; excess requests were rejected and retried by OpenCode.",
     "fastlane__fastlane-19207 is unscored after two API-side HTTP 400 rejections, so n = 299 of 300 (methodology section 8).",
     "Not directly comparable to the LFM3-1.7B SWE-bench Multilingual 23.00 due to context/harness/serving deviations.",
-    "Decoding (temperature 0.6, top_p 0.95) is taken from the LFM3-1.7B card, not from a Bielik-specific configuration (methodology section 1); this row is labelled as a different configuration."
-  ]
+    "Decoding (temperature 0.6, top_p 0.95) is taken from the LFM3-1.7B card, not from a Bielik-specific configuration (methodology section 1); this row is labelled as a different configuration.",
+    "Published status is \"not run\" (score: null) per methodology section 8: the raw per-task file recomputes to 0/299, but DIAGNOZA_377.md attributes the near-absent tool use to our agent-integration setup, so 0.00 must not enter a results table as a model score. A corrected rerun requires a limit-5 smoke run showing recognised tool calls first."
+  ],
+  "reason": "agent-setup failure: 92% of trials made no tool call; see DIAGNOZA_377.md"
 }
