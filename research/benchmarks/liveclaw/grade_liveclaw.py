@@ -531,20 +531,27 @@ def score_report_from_judge_results(task_dir: Path, judge_payloads_by_dim):
     for dim, weight in dimension_weights.items():
         payload = judge_payloads_by_dim.get(dim)
         raw[dim] = payload
-        if not payload:
-            dim_scores[dim] = 0.0
-            continue
-        scores = payload.get('scores', [])
+        # A missing/empty judge dimension is a judge failure to resubmit, never a 0 score.
+        if not isinstance(payload, dict) or not payload:
+            raise ValueError(f'empty judge result for dimension {dim!r}; resubmit it instead of counting it as 0')
+        scores = payload.get('scores')
+        if not isinstance(scores, list) or not scores:
+            raise ValueError(f'empty judge scores for dimension {dim!r}; resubmit it instead of counting it as 0')
         criteria = criteria_by_dimension.get(dim, [])
         total = 0.0
         for c in criteria:
             name = c.get('criterion')
             cw = float(c.get('weight', 0))
             entry = next((s for s in scores if isinstance(s, dict) and s.get('criterion') == name), None)
+            if entry is None:
+                raise ValueError(f'missing judge score for criterion {name!r} in dimension {dim!r}')
+            raw_score = entry.get('score')
+            if raw_score is None or raw_score == '':
+                raise ValueError(f'empty judge score for criterion {name!r} in dimension {dim!r}')
             try:
-                sv = float((entry or {}).get('score', 0.0))
-            except Exception:
-                sv = 0.0
+                sv = float(raw_score)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f'non-numeric judge score for criterion {name!r} in dimension {dim!r}: {raw_score!r}') from exc
             sv = min(1.0, max(0.0, sv))
             total += sv * cw
         dim_scores[dim] = round(min(1.0, max(0.0, total)), 4)
@@ -590,6 +597,7 @@ def cmd_apply(args):
             else:
                 dim_payloads = {}
                 missing = []
+                failed_before = len(failed)
                 criteria_by_dim = (load_json(TASKS_DIR / task / 'tests' / 'rubric.json') or {}).get('criteria', {})
                 for cid, meta in items:
                     dim = meta.get('dimension')
@@ -605,6 +613,10 @@ def cmd_apply(args):
                     if not isinstance(scores, list) or any(c.get('criterion') not in named for c in criteria_by_dim.get(dim, [])):
                         failed.append(cid)
                     dim_payloads[dim] = payload if isinstance(payload, dict) else {}
+                if len(failed) > failed_before:
+                    # Never score an incomplete trial as 0: cmd_apply aborts below and
+                    # writes nothing, listing every failed request for resubmission.
+                    continue
                 reward, dim_scores, raw = score_report_from_judge_results(TASKS_DIR / task, dim_payloads)
                 detail = {'kind': 'report', 'dimension_scores': dim_scores, 'missing': missing, 'raw': raw}
         elif kind == 'pkb_judge':
@@ -618,11 +630,19 @@ def cmd_apply(args):
             # base: exported verifier reward.json has structural dims + judge_failed
             ver = load_json(trial_dir / 'verifier' / 'reward.json') or {}
             if task == 'email-reply-context-shift':
-                # judge returns {"score":..,"rationale":..}
-                try:
-                    reward = float(payload.get('score', 0.0))
-                except Exception:
+                # judge returns {"score":..,"rationale":..}; a missing/non-numeric score is a failure, not 0
+                raw_score = payload.get('score')
+                if raw_score is None or raw_score == '':
+                    if cid not in failed:
+                        failed.append(cid)
                     reward = 0.0
+                else:
+                    try:
+                        reward = float(raw_score)
+                    except (TypeError, ValueError):
+                        if cid not in failed:
+                            failed.append(cid)
+                        reward = 0.0
                 reward = round(min(1.0, max(0.0, reward)), 4)
                 detail = {'kind': 'email_judge', 'judge_payload': payload, 'missing': [] if res else [cid]}
             else:
@@ -631,8 +651,10 @@ def cmd_apply(args):
                 for k in rubric.keys():
                     if k in payload:
                         try:
-                            score[k] = round(min(1.0, max(0.0, float(payload.get(k, 0.0)))), 4)
-                        except Exception:
+                            score[k] = round(min(1.0, max(0.0, float(payload.get(k)))), 4)
+                        except (TypeError, ValueError):
+                            if cid not in failed:
+                                failed.append(cid)
                             score[k] = 0.0
                 score['_meta_judge_failed'] = 0 if res else 1
                 score['_meta_judge_error'] = '' if res else 'missing batch result'

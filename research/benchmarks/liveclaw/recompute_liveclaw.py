@@ -17,6 +17,79 @@ import sys
 from pathlib import Path
 
 
+def _is_number(value):
+    if isinstance(value, bool) or value is None or value == "":
+        return False
+    try:
+        float(value)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def validate_judge_entry(item):
+    """Abort on a missing or empty judge result; it must never be counted as 0.
+
+    A legitimate judge score of 0.0 (numeric, with its raw scores present) passes.
+    An empty/missing raw dimension, a missing dimension score, a non-empty
+    ``missing`` list, or a missing/non-numeric reward raises ValueError naming
+    the task, trial and dimension, so the run can be resent instead of scored.
+    """
+    task = item.get("task", "?")
+    trial = str(item.get("trial_dir", "?")).rstrip("/").split("/")[-1]
+    where = f"{task} / {trial}"
+    if not _is_number(item.get("reward")):
+        raise ValueError(
+            f"missing or non-numeric judge reward for {where}; "
+            "resubmit the judge request instead of counting it as 0"
+        )
+    detail = item.get("detail")
+    if not isinstance(detail, dict) or not detail:
+        raise ValueError(f"missing judge detail for {where}")
+    if detail.get("missing"):
+        raise ValueError(
+            f"missing judge result(s) {detail['missing']} for {where}; "
+            "resubmit them instead of counting them as 0"
+        )
+    kind = detail.get("kind")
+    if kind == "report_no_report":
+        return  # deterministic 0: the trial produced no report, so no judge call was made
+    if kind == "report":
+        dims = detail.get("dimension_scores")
+        raw = detail.get("raw")
+        if not isinstance(dims, dict) or not dims or not isinstance(raw, dict) or not raw:
+            raise ValueError(f"empty judge dimension scores for {where}")
+        if set(raw) != set(dims):
+            raise ValueError(
+                f"judge dimensions mismatch for {where}: raw={sorted(raw)} scores={sorted(dims)}"
+            )
+        for dim, value in dims.items():
+            if not _is_number(value):
+                raise ValueError(f"empty judge score for dimension {dim!r} ({where})")
+            payload = raw.get(dim)
+            scores = payload.get("scores") if isinstance(payload, dict) else None
+            if not isinstance(scores, list) or not scores:
+                raise ValueError(
+                    f"empty judge result for dimension {dim!r} ({where}); "
+                    "resubmit that judge request instead of counting it as 0"
+                )
+            for entry in scores:
+                if not isinstance(entry, dict) or not _is_number(entry.get("score")):
+                    raise ValueError(f"empty judge criterion score in dimension {dim!r} ({where})")
+        return
+    if kind == "email_judge":
+        payload = detail.get("judge_payload")
+        if not isinstance(payload, dict) or not _is_number(payload.get("score")):
+            raise ValueError(f"empty judge result for {where}; resubmit it instead of counting it as 0")
+        return
+    if kind == "pkb_judge":
+        payload = detail.get("judge_payload")
+        if not isinstance(payload, dict) or not payload:
+            raise ValueError(f"empty judge result for {where}; resubmit it instead of counting it as 0")
+        return
+    raise ValueError(f"unknown judge detail kind {kind!r} for {where}")
+
+
 def stored_trials(base):
     """Per-task list of the 3 stored trial scores, with judge rewards applied per substitutions.json."""
     res = Path(base) / "results"
@@ -27,8 +100,7 @@ def stored_trials(base):
 
     judge = {}
     for item in judge_raw:
-        if item.get("reward") is None:
-            continue
+        validate_judge_entry(item)
         name = item["trial_dir"].rstrip("/").split("/")[-1]
         judge.setdefault(item["task"], {})[name] = float(item["reward"])
 
@@ -65,7 +137,11 @@ def score(per):
 
 def main():
     base = Path(sys.argv[1])
-    per = stored_trials(base)
+    try:
+        per = stored_trials(base)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     n, mean, se = score(per)
     print(f"n={n} avg3={mean:.4f} stderr={se:.4f}")
     path = base / "results" / "bielik-11b-v3.1.jsonl.gz"

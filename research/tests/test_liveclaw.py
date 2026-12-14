@@ -22,29 +22,54 @@ def load_json(name):
     return json.loads((RESULTS / name).read_text(encoding="utf-8"))
 
 
-def recompute_from_artifacts():
+def load_recompute_module():
     spec = importlib.util.spec_from_file_location("recompute_liveclaw", BENCH / "recompute_liveclaw.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def recompute_from_artifacts():
+    mod = load_recompute_module()
     per = mod.stored_trials(BENCH)
     n, mean, se = mod.score(per)
     return n, mean, se, per
 
 
+def incomplete_judge_entry():
+    """The known incomplete judge entry (cross-border VgRuAYQ comprehensiveness), or None once resent."""
+    mod = load_recompute_module()
+    for item in load_json("judge_rewards.json"):
+        if str(item.get("trial_dir", "")).endswith("__VgRuAYQ"):
+            try:
+                mod.validate_judge_entry(item)
+            except ValueError:
+                return item
+            return None
+    raise AssertionError("VgRuAYQ judge entry not found in judge_rewards.json")
+
+
 def test_recompute_matches_published_result():
-    n, mean, se, _ = recompute_from_artifacts()
     result = load_json("bielik-11b-v3.1.json")
-    assert n == 134
     assert result["n"] == 134
-    assert abs(mean - 4.8502) < 0.0001
-    assert abs(se - 1.0648) < 0.0001
-    assert abs(result["score"] - mean) < 0.0001
-    assert abs(result["stderr"] - se) < 0.0001
-    assert result["status"] == "final"
+    if incomplete_judge_entry() is None:
+        n, mean, se, _ = recompute_from_artifacts()
+        assert n == 134
+        assert abs(mean - 4.8502) < 0.0001
+        assert abs(se - 1.0648) < 0.0001
+        assert abs(result["score"] - mean) < 0.0001
+        assert abs(result["stderr"] - se) < 0.0001
+        assert result["status"] == "final"
+    else:
+        # One judge dimension is empty in the committed data: recomputation must abort
+        # naming it, never silently count it as 0. The published numbers stay provisional
+        # until that one judge request is resent (see README/PROTOCOL).
+        with pytest.raises(ValueError, match="comprehensiveness"):
+            recompute_from_artifacts()
 
 
 def test_jsonl_matches_recompute_and_shape():
-    n, mean, se, per = recompute_from_artifacts()
+    result = load_json("bielik-11b-v3.1.json")
     rows = []
     with gzip.open(RESULTS / "bielik-11b-v3.1.jsonl.gz", "rt", encoding="utf-8") as fh:
         for line in fh:
@@ -57,17 +82,25 @@ def test_jsonl_matches_recompute_and_shape():
         assert row["trial"] in (1, 2, 3)
         assert 0.0 <= float(row["score"]) <= 1.0
         by_task.setdefault(row["task_id"], []).append(float(row["score"]))
-    assert len(by_task) == n
-    for task, rewards in per.items():
-        assert len(by_task[task]) == 3
-        for a, b in zip(sorted(by_task[task]), sorted(rewards)):
-            assert abs(a - b) < 1e-9
+    assert len(by_task) == 134
     vals = [sum(v) / len(v) * 100 for v in by_task.values()]
     n2 = len(vals)
     mean2 = sum(vals) / n2
     se2 = math.sqrt(sum((x - mean2) ** 2 for x in vals) / (n2 * (n2 - 1)))
-    assert abs(mean2 - mean) < 1e-9
-    assert abs(se2 - se) < 1e-9
+    # The jsonl artifact recomputes to the published numbers (final, or provisional while
+    # the one missing judge dimension is pending); stored_trials is cross-checked below
+    # only once the judge data is complete enough to recompute at all.
+    assert abs(mean2 - result["score"]) < 0.0001
+    assert abs(se2 - result["stderr"]) < 0.0001
+    if incomplete_judge_entry() is None:
+        n, mean, se, per = recompute_from_artifacts()
+        assert len(by_task) == n
+        for task, rewards in per.items():
+            assert len(by_task[task]) == 3
+            for a, b in zip(sorted(by_task[task]), sorted(rewards)):
+                assert abs(a - b) < 1e-9
+        assert abs(mean2 - mean) < 1e-9
+        assert abs(se2 - se) < 1e-9
 
 
 def test_judge_rewards_mapped_through_substitutions():
@@ -96,11 +129,15 @@ def test_judge_rewards_mapped_through_substitutions():
     assert len(four) == 16  # 15 from jobs_powtorka + cross-border-data-privacy-comparison from jobs_powtorka2
     assert all(task in by_task and len(nag[task]) == 3 for task in four)
     assert all(task not in by_task for task, count in counts.items() if count == 3)
-    _, _, _, per = recompute_from_artifacts()
-    # judge rewards are now applied to the 15 rerun tasks (the old count rule dropped them)
-    assert per["ai-copyright-international-jurisprudence"] != nag["ai-copyright-international-jurisprudence"]
     assert "unrepeated_503_trials" not in subs
-    assert per["cross-border-data-privacy-comparison"] == [0.2644, 0.1484, 0.1747]
+    if incomplete_judge_entry() is None:
+        _, _, _, per = recompute_from_artifacts()
+        # judge rewards are now applied to the 15 rerun tasks (the old count rule dropped them)
+        assert per["ai-copyright-international-jurisprudence"] != nag["ai-copyright-international-jurisprudence"]
+        assert per["cross-border-data-privacy-comparison"] == [0.2644, 0.1484, 0.1747]
+    else:
+        with pytest.raises(ValueError, match="comprehensiveness"):
+            recompute_from_artifacts()
     result = load_json("bielik-11b-v3.1.json")
     assert result["other_metrics"]["score_before_judge"] == 3.51
     assert result["other_metrics"]["score_before_rerun_judge_mapping"] == 4.0247
@@ -154,6 +191,72 @@ def test_grader_apply_rejects_unparsable_judge_result(tmp_path, monkeypatch):
     for broken in ("{}", "not json", '{"scores": [{"criterion": "other", "score": 1}]}'):
         with pytest.raises(SystemExit, match="c-readability"):
             apply(broken)
+
+
+def _report_entry(trial, raw_insight, reward=0.5, dim_score=0.5):
+    return {"task": "task-a", "trial_dir": f"jobs/task-a__{trial}", "reward": reward,
+            "detail": {"kind": "report", "dimension_scores": {"insight": dim_score},
+                       "missing": [], "raw": {"insight": raw_insight}}}
+
+
+def _mini_bench(root, judge_entries):
+    results = root / "results"
+    results.mkdir(parents=True)
+    (results / "rewards_after_substitution.json").write_text(
+        json.dumps({"task-a": [0.0, 0.0, 0.0]}), encoding="utf-8")
+    (results / "judge_rewards.json").write_text(json.dumps(judge_entries), encoding="utf-8")
+    (results / "substitutions.json").write_text(json.dumps({"substitutions": []}), encoding="utf-8")
+    return root
+
+
+def test_recompute_rejects_empty_judge_dimension(tmp_path):
+    mod = load_recompute_module()
+    valid_raw = {"scores": [{"criterion": "depth", "score": 0.5}]}
+    valid = [_report_entry(t, valid_raw) for t in ("t1", "t2", "t3")]
+    assert mod.stored_trials(_mini_bench(tmp_path / "ok", valid)) == {"task-a": [0.5, 0.5, 0.5]}
+    # a legitimate numeric 0.0 with raw scores present still passes (it is a real score, not a missing one)
+    zero_raw = {"scores": [{"criterion": "depth", "score": 0.0}]}
+    zeros = [_report_entry(t, zero_raw, reward=0.0, dim_score=0.0) for t in ("t1", "t2", "t3")]
+    assert mod.stored_trials(_mini_bench(tmp_path / "zeros", zeros)) == {"task-a": [0.0, 0.0, 0.0]}
+    broken_cases = [
+        _report_entry("t3", {}, reward=0.5, dim_score=0.0),                    # empty raw dimension (the VgRuAYQ failure)
+        _report_entry("t3", {"scores": []}, reward=0.5, dim_score=0.0),        # no criterion scores
+        _report_entry("t3", valid_raw, reward=None, dim_score=0.5),            # missing reward
+        _report_entry("t3", valid_raw, reward=0.5, dim_score=None),            # missing dimension score
+        _report_entry("t3", {"scores": [{"criterion": "depth", "score": ""}]}, reward=0.5, dim_score=0.5),
+    ]
+    missing_entry = _report_entry("t3", valid_raw)
+    missing_entry["detail"]["missing"] = ["c-insight"]
+    broken_cases.append(missing_entry)
+    for i, broken in enumerate(broken_cases):
+        entries = [_report_entry("t1", valid_raw), _report_entry("t2", valid_raw), broken]
+        with pytest.raises(ValueError, match="task-a / task-a__t3"):
+            mod.stored_trials(_mini_bench(tmp_path / f"broken{i}", entries))
+
+
+def test_score_report_rejects_empty_judge_dimension(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("grade_liveclaw", BENCH / "grade_liveclaw.py")
+    grade = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(grade)
+    task_dir = tmp_path / "tasks" / "report-task" / "tests"
+    task_dir.mkdir(parents=True)
+    rubric = {"dimension_weights": {"insight": 0.5, "readability": 0.5},
+              "criteria": {"insight": [{"criterion": "depth", "weight": 1.0}],
+                           "readability": [{"criterion": "clarity", "weight": 1.0}]}}
+    (task_dir / "rubric.json").write_text(json.dumps(rubric), encoding="utf-8")
+    monkeypatch.setattr(grade, "TASKS_DIR", tmp_path / "tasks")
+    valid = {"insight": {"scores": [{"criterion": "depth", "score": 0.4}]},
+             "readability": {"scores": [{"criterion": "clarity", "score": 0.6}]}}
+    reward, dim_scores, _raw = grade.score_report_from_judge_results(tmp_path / "tasks" / "report-task", valid)
+    assert (reward, dim_scores) == (0.5, {"insight": 0.4, "readability": 0.6})
+    for broken in (None, {}, {"scores": []},
+                   {"scores": [{"criterion": "other", "score": 0.4}]},
+                   {"scores": [{"criterion": "depth", "score": ""}]},
+                   {"scores": [{"criterion": "depth", "score": None}]},
+                   {"scores": [{"criterion": "depth", "score": "x"}]}):
+        payloads = dict(valid, insight=broken)
+        with pytest.raises(ValueError, match="insight"):
+            grade.score_report_from_judge_results(tmp_path / "tasks" / "report-task", payloads)
 
 
 if __name__ == "__main__":
