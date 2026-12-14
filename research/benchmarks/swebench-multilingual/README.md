@@ -46,13 +46,13 @@ It uses a 32768-token context and a pinned OpenCode/Harbor stack, so it is
 **not directly comparable** to the LFM3-1.7B model-card 23.00 (OpenCode, up to
 250 turns); see `PROTOCOL.md` for deviations. Decoding (temperature 0.6,
 top_p 0.95) follows the LFM3-1.7B card as issue #293 asks, not a Bielik-specific
-configuration (methodology section 1), so the raw run behind this row used a
+configuration (methodology section 1), so the invalid run used a
 different configuration; a rerun would use Bielik's own decoding
 (temperature 0.3), unless the team agrees an exception in advance.
 
 ## Behaviour
 
-The 300-task full run behind the raw per-task file shows the model rarely
+The 300-task full run recorded in the raw per-task file shows the model rarely
 acted on the repository. Per `DIAGNOZA_377.md`, this near-absent tool use is
 attributed to our agent-integration setup (the Harbor/OpenCode/Fabryka
 request path), not established as model behaviour, which is why the row above
