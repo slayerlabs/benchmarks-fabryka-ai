@@ -24,6 +24,7 @@ Secondary (Bielik 11B v3.1): mean task score 32.1 +/- 1.9 (cluster-robust SE ove
 
 - `run.sh` - smoke/full mock-subset trace generation: `bash run.sh bielik-11b-v3.1 --limit 5` writes under `out/`; full run without `--limit` writes traces under `traces/`.
 - `run_vm.sh` - sandbox-subset trace generation on a Docker VM: `bash run_vm.sh bielik-11b-v3.1 --limit 1`.
+- `run_serp.sh` - SERP-subset trace generation (18 EN tasks `tasks_en_serp_18.txt`); requires `SERP_DEV_KEY` in the environment (owner-held, never committed).
 - `grade_batches.py` - rebuilds judge requests from saved traces and submits Anthropic Message Batches.
 - `summarize.py` - applies judge results and writes `results/bielik-11b-v3.1.json` and `.jsonl.gz`.
 - `HARNESS_PATCHES.md` - local claw-eval harness patches used for `--no-judge` and offline grading.
