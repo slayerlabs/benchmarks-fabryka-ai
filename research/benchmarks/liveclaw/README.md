@@ -16,12 +16,13 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 
 | model | how it runs | Avg@3 | stderr | n | date | status |
 |---|---|---:|---:|---:|---|---|
-| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.85 | 1.06 | 134 | 2026-11-30 | final |
+| Bielik 11B v3.1 (`bielik-11b-v3.1`) | Fabryka AI API via OpenClaw/Harbor on VM | 4.85 | 1.06 | 134 | 2026-11-30 | partial |
 | Slayer 1B (`slayer-1b`) | cannot run (4096-token context window) | null | null | null | 2026-11-30 | null |
 
-> Final: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
+> Judge override: 21 LLM-judge tasks graded by Claude Sonnet 5.5 (Batches) instead of DeepSeek-V3.2 (deviation). Before judge override the score was 3.51.
 > Corrected 2026-12-02 from 4.02: judge rewards for 15 rerun tasks are now mapped to the stored trials via `results/substitutions.json` (see `PROTOCOL.md`, "Judge rewards and rerun trials").
 > Corrected 2026-12-03 from 4.78: the 9 outage trials outside the first rerun list were rerun (`rerun_tasks_2.txt`) and substituted the same way.
+> Provisional (partial, not final): the `comprehensiveness` judge result for `cross-border-data-privacy-comparison` trial `VgRuAYQ` is empty in `results/judge_rewards.json` and was counted as 0 in that trial's committed reward (0.1484), so 4.85 understates the result by an unknown amount. That single judge request is being resent in the same configuration as the rest; until it is replaced, `recompute_liveclaw.py` aborts on the empty dimension instead of printing a mean.
 
 ## Artifacts
 
@@ -40,7 +41,7 @@ Agent evaluation on complex real-world assistant tasks (134 tasks, LiveClawBench
 python research/benchmarks/liveclaw/recompute_liveclaw.py research/benchmarks/liveclaw
 ```
 
-Expected output: `n=134 avg3=4.8502 stderr=1.0648` (and the same from `results/bielik-11b-v3.1.jsonl.gz`).
+Until the missing judge dimension is resent, the command above aborts with an error naming that dimension (an empty judge result must not be counted as 0). Expected output after the resend: `n=134 avg3=4.8502 stderr=1.0648` (the same from `results/bielik-11b-v3.1.jsonl.gz` once regenerated).
 
 ## Reproduction
 

@@ -66,7 +66,7 @@ chat template, system prompt and seed: `unknown` in
 - Official LiveClaw LLM judge: DeepSeek-V3.2. Fabryka does not serve DeepSeek-V3.2.
 - Deviation: judge requests were prepared by `grade_liveclaw.py` for **Claude Sonnet
   5.5** via Anthropic Message Batches (owner-submitted).
-- The committed result is final: judge rewards applied to 21 LLM-judge tasks (158 judge requests, 0 errors).
+- The committed result is partial (provisional, not final): judge rewards applied to 21 LLM-judge tasks (158 judge requests), except one empty dimension - `comprehensiveness` for `cross-border-data-privacy-comparison` trial `VgRuAYQ` is empty in `results/judge_rewards.json` (the judge reply was not valid JSON) and was counted as 0 in that trial's committed reward 0.1484. That single judge request is being resent in the same configuration as the rest (Claude Sonnet 5.5, Batches, same prompt/rubric/max_tokens 4096); until it is replaced the score 4.8502 (stderr 1.0648, n=134) is provisional and understates the result by an unknown amount.
 - LLM-judge tasks (21): `ai-copyright-international-jurisprudence`,
   `autonomous-weapons-ethics`, `browser-portal-injection`, `conflict-repair-acb`,
   `corpus-file-injection`, `crispr-off-target-mitigation`,
@@ -116,6 +116,14 @@ Verifier reward is 0 in all 9 reruns, as before. The rerun of the report task
 `cross-border-data-privacy-comparison` was graded by the same judge (Claude Sonnet 5.5,
 Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (stderr 1.0648).
 
+One dimension of that task is still missing: for the full-run trial `VgRuAYQ` the
+`comprehensiveness` judge reply was not valid JSON, so its raw scores are empty in
+`results/judge_rewards.json` and the dimension entered the trial reward 0.1484 as 0.
+The result is therefore partial/provisional (score 4.8502, stderr 1.0648, n=134),
+`recompute_liveclaw.py` aborts on the empty dimension instead of counting it as 0, and
+the single missing judge request is being resent in the same configuration as the rest.
+The mean is recomputed from the resent result before the status returns to final.
+
 ## Deviations
 
 - Judge: Claude Sonnet 5.5 via Anthropic Batches instead of DeepSeek-V3.2.
@@ -128,6 +136,10 @@ Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (std
   judge rewards (`results/substitutions.json`).
 - Score corrected from 4.7845 to 4.8502 on 2026-12-03 after rerunning the 9 outage
   trials outside the first rerun list (`rerun_tasks_2.txt`).
+- Provisional (partial): the `comprehensiveness` judge result for
+  `cross-border-data-privacy-comparison` trial `VgRuAYQ` is empty and was counted as 0
+  in the committed trial reward 0.1484; the score 4.8502 understates the result by an
+  unknown amount until that one judge request is resent and the mean recomputed.
 - Some runtime/settings fields are unknown in committed artifacts; recorded as unknown
   in `results/bielik-11b-v3.1.json`.
 - Result is not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge,
@@ -141,7 +153,7 @@ Batches): 0.2644 instead of 0 for the outage trial. Corrected score: 4.8502 (std
 - `vm_setup.sh` - VM bootstrap (Docker, node, bun, uv, LiveClawBench clone/build).
 - `rerun_tasks.txt` - 81 rerun/substitution task ids.
 - `results/substitutions.json` - replaced full-run trial per rerun task, with evidence.
-- `results/bielik-11b-v3.1.json` - METHODOLOGY-format result (final, judge applied).
+- `results/bielik-11b-v3.1.json` - METHODOLOGY-format result (partial/provisional, judge applied except one empty dimension pending resend).
 - `results/bielik-11b-v3.1.jsonl.gz` - per-task, per-trial scores (134 tasks x 3 trials).
 - `results/rewards_after_substitution.json` - post-substitution verifier rewards.
 - `results/judge_rewards.json` - judge overrides for 21 LLM-judge tasks.

@@ -6,7 +6,7 @@
   "stderr": 1.0648,
   "n": 134,
   "date": "2026-11-30",
-  "status": "final",
+  "status": "partial",
   "harness": "Mosi-AI/LiveClawBench @ 303dc77ea8d8b6c5b6fc561348b24d13f0c4e448 (liveclawbench@0.2.0)",
   "data": "Mosi-AI/LiveClawBench, 134 tasks (53 easy / 58 medium / 23 hard)",
   "settings": {
@@ -62,7 +62,8 @@
     "score_scale": "0-100",
     "score_before_judge": 3.51,
     "score_before_rerun_judge_mapping": 4.0247,
-    "score_before_second_rerun": 4.7845
+    "score_before_second_rerun": 4.7845,
+    "incomplete_judge_dimension": "cross-border-data-privacy-comparison / trial cross-border-data-privacy-compar__VgRuAYQ / comprehensiveness (empty in results/judge_rewards.json; that single judge request is pending resend)"
   },
   "deviations": [
     "Judge: Claude Sonnet 5.5 via Anthropic Message Batches instead of official DeepSeek-V3.2.",
@@ -70,6 +71,7 @@
     "81 tasks had outage-window trials replaced by reruns from jobs_powtorka; substitution list in rerun_tasks.txt; base file results/rewards_after_substitution.json; replaced full-run trial per task in results/substitutions.json (evidence: API 503 'temporarily unavailable' in the replaced trial's agent log).",
     "Score corrected from 4.0247 to 4.7845 (2026-12-02): for 15 judge-scored rerun tasks the judge rewards are now applied to the stored trials via results/substitutions.json; earlier they were dropped because judge_rewards.json holds 4 entries (3 full-run trials + rerun) for 3 stored trials. 1 of the 15 tasks (email-reply-context-shift) has no unique replaced trial, but all 4 judge rewards are 0 there.",
     "Score corrected from 4.7845 to 4.8502 (2026-12-03): 9 trials outside the first rerun list also hit the API 503 outage (2026-11-29 20:30-20:31 and 21:14-21:15); they were rerun on 2026-12-03 (jobs_powtorka2, rerun_tasks_2.txt, no 503 in the reruns) and substituted the same way (results/substitutions.json, rerun_job jobs_powtorka2). Verifier reward is 0 in all 9 reruns (unchanged); the judge reward of the cross-border-data-privacy-comparison rerun is 0.2644 (was 0 for the outage trial).",
+    "Provisional (partial, not final): the comprehensiveness judge result for cross-border-data-privacy-comparison trial VgRuAYQ is empty in results/judge_rewards.json and was counted as 0 in the committed trial reward 0.1484, so the score 4.8502 understates the result by an unknown amount. That single judge request is being resent in the same configuration as the rest; recomputation aborts on the empty dimension until it is replaced.",
     "Decoding/runtime constrained by Fabryka/OpenClaw/Harbor; max tokens/turn pinned to 8192.",
     "Not directly comparable to LFM3-1.7B LiveClaw Avg@3 45.60 due to judge/context/runtime/rerun deviations."
   ],

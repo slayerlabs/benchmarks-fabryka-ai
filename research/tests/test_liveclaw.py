@@ -64,6 +64,8 @@ def test_recompute_matches_published_result():
         # One judge dimension is empty in the committed data: recomputation must abort
         # naming it, never silently count it as 0. The published numbers stay provisional
         # until that one judge request is resent (see README/PROTOCOL).
+        assert result["status"] == "partial"
+        assert any("VgRuAYQ" in d and "comprehensiveness" in d for d in result["deviations"])
         with pytest.raises(ValueError, match="comprehensiveness"):
             recompute_from_artifacts()
 
@@ -191,6 +193,25 @@ def test_grader_apply_rejects_unparsable_judge_result(tmp_path, monkeypatch):
     for broken in ("{}", "not json", '{"scores": [{"criterion": "other", "score": 1}]}'):
         with pytest.raises(SystemExit, match="c-readability"):
             apply(broken)
+
+
+def test_status_and_score_consistent_across_readme_protocol_and_json():
+    # README, PROTOCOL and the result JSON must state the same score, stderr, n and status.
+    result = load_json("bielik-11b-v3.1.json")
+    readme = (BENCH / "README.md").read_text(encoding="utf-8")
+    protocol = (BENCH / "PROTOCOL.md").read_text(encoding="utf-8")
+    row = next(line for line in readme.splitlines() if line.startswith("| Bielik 11B v3.1"))
+    cells = [c.strip() for c in row.strip().strip("|").split("|")]
+    assert cells[2] == f"{result['score']:.2f}"
+    assert cells[3] == f"{result['stderr']:.2f}"
+    assert cells[4] == str(result["n"])
+    assert cells[6] == result["status"]
+    assert result["status"] in protocol
+    assert f"{result['score']:.4f}" in protocol
+    assert f"{result['stderr']:.4f}" in protocol
+    assert any("VgRuAYQ" in d and "comprehensiveness" in d for d in result["deviations"])
+    # status and judge-data completeness must agree: final only when the dimension is resent
+    assert (result["status"] == "final") == (incomplete_judge_entry() is None)
 
 
 def _report_entry(trial, raw_insight, reward=0.5, dim_score=0.5):
