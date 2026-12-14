@@ -126,6 +126,51 @@ def keep(text, task_config):
     return text.strip()
 
 
+def none_length_dir(root, none_records):
+    """One length of the none pass after `none_variant.py prepare`: 3 samples, the base task right on all of them,
+    and the none task's records as given."""
+    import none_variant as N
+    base = root / "base" / "4096"
+    (base / "data" / N.BASE_TASK).mkdir(parents=True)
+    (base / "data" / N.BASE_TASK / "validation.jsonl").write_text("".join(
+        json.dumps({"index": i, "input": f"question {i}?", "outputs": [f"{i}{i}{i}"]}) + "\n" for i in range(3)))
+    (base / "raw").mkdir()
+    (base / "raw" / f"{N.BASE_TASK}.jsonl").write_text("".join(
+        json.dumps({"index": i, "output": f"<think>x</think>{i}{i}{i}"}) + "\n" for i in range(3)))
+    none = root / "none" / "4096"
+    N.prepare(base, none)
+    (none / "raw" / f"{N.NONE_TASK}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in none_records))
+    return none
+
+
+def test_none_variant_prepares_pairs_and_scores_the_drop():
+    """none_variant.py: `prepare` appends the "none" sentence to the base questions and carries the base data and raw
+    outputs over; `score` pairs the two tasks by index over the samples both answered (an error record and a missing
+    sample are not pairs), and gives the drop, its paired SE, z and a verdict; with fewer than 2 pairs it reports
+    `undetermined` with the reason instead of numbers."""
+    import none_variant as N
+    scorer, R.scorer = R.scorer, lambda ruler_dir: (keep, {N.BASE_TASK: match_all})  # no RULER checkout here
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            none = none_length_dir(Path(d), [{"index": 0, "output": "none"}, {"index": 1, "output": "111"},
+                                             {"index": 2, "error": "timeout"}])
+            questions = [json.loads(line)["input"] for line in
+                         (none / "data" / N.NONE_TASK / "validation.jsonl").read_text().splitlines()]
+            assert questions == [f"question {i}?{N.NONE_SENTENCE}" for i in range(3)]
+            r = N.score(none, "unused")
+            assert r["n"] == 2 and r["answered"] == {"base": 3, "none": 3, "paired": 2}
+            assert (r["base_score"], r["none_score"], r["drop"]) == (100.0, 50.0, 50.0)
+            assert r["se"] > 0 and abs(r["z"] - r["drop"] / r["se"]) < 0.05
+            assert r["verdict"] in {"clear", "likely", "noise"}
+            assert json.loads((none / "none_comparison.json").read_text()) == r
+        with tempfile.TemporaryDirectory() as d:
+            r = N.score(none_length_dir(Path(d), [{"index": 0, "output": "none"}]), "unused")
+            assert r["n"] == 1 and r["verdict"] == "undetermined" and r["drop"] is None
+            assert "fewer than 2" in r["reason"]
+    finally:
+        R.scorer = scorer
+
+
 def test_answer_is_text_after_last_think():
     assert answer_text("<think>a</think>b</think> 42") == " 42"
     assert answer_text("no reasoning 42") == "no reasoning 42"
@@ -809,7 +854,56 @@ def test_readme_block_is_generated_from_the_results_files():
     swapped = text.replace("| 71.69 ± 0.93 |", "| 71.68 ± 0.93 |", 1)
     assert swapped != text and Rp.block_of(swapped) != block
     # every results file is in the manifest the block lists
-    assert all(f"`results/{name}`" in block for name in Rp.FILES)
+    assert all(f"`results/{name}`" in block for name in Rp.files(Rp.models()))
+
+
+def test_exploratory_model_row_appears_only_with_its_results():
+    """Slayer 1.12 is a fourth, exploratory row rendered only when both its result files exist (PROTOCOL.md,
+    Amendment 11); without them the published README stays byte for byte the same."""
+    import report as Rp
+    m = "slayer1b-1.12-k4630"
+    assert m not in Rp.models()  # no 1.12 run in the published results dir
+    with tempfile.TemporaryDirectory() as d:
+        results = Path(d) / "results"
+        results.mkdir()
+        (results / f"{m}.json").write_text("{}", encoding="utf-8")
+        assert m not in Rp.models(results)  # both files are needed
+        (results / f"{m}.jsonl.gz").write_bytes(b"")
+        assert Rp.models(results)[m].startswith("Slayer 1B 1.12")
+        assert {f"{m}.json", f"{m}.jsonl.gz"} <= set(Rp.files(Rp.models(results)))
+        assert set(Rp.models(results)) == set(Rp.MODELS) | {m}
+
+
+def test_chunked_attention_matches_sdpa():
+    """`slayer_predict.chunked_attention`, which the whole Slayer 1.12 row runs on (PROTOCOL.md, Amendment 12), against
+    torch's scaled_dot_product_attention on fixed random inputs: a causal prefill over several query blocks, the
+    cached step's offset mask (`slayer_model.py`: `ones(T, P + T).tril(P)`), a single-token step without a mask, in
+    float32 and in bfloat16 with float32 and model-dtype matmuls. Needs torch and lm-eval (slayer_lm), so the light CI
+    job skips it."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("lm_eval")
+    import slayer_predict as SP
+    sdpa = torch.nn.functional.scaled_dot_product_attention
+    g = torch.Generator().manual_seed(20261214)
+
+    def qkv(tq, tk, dtype):
+        return [torch.randn(2, 4, t, 16, generator=g).to(dtype) for t in (tq, tk, tk)]
+
+    past, step = 50, 7
+    mask = torch.ones(step, past + step, dtype=torch.bool).tril(past)
+    for dtype, mm, tol in ((torch.float32, None, 1e-5), (torch.bfloat16, torch.float32, 2e-2),
+                           (torch.bfloat16, None, 5e-2)):
+        for (tq, tk), kwargs, chunk in (((70, 70), {"is_causal": True}, 32),
+                                        ((step, past + step), {"attn_mask": mask}, 3),
+                                        ((1, past), {}, 256)):
+            q, k, v = qkv(tq, tk, dtype)
+            expected = sdpa(q.float(), k.float(), v.float(), **kwargs)
+            got = SP.chunked_attention(q, k, v, chunk=chunk, mm_dtype=mm, **kwargs)
+            assert got.dtype == dtype and got.shape == expected.shape
+            diff = (got.float() - expected).abs().max().item()
+            assert diff < tol, (dtype, mm, tq, tk, diff)
+    with pytest.raises(NotImplementedError):
+        SP.chunked_attention(*qkv(4, 4, torch.float32), dropout_p=0.1)
 
 
 def test_compare_checks_result_sha256():
