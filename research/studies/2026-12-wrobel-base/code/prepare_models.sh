@@ -4,6 +4,8 @@
 # Wrobel-1.7B-Preview: its config.json has an auto_map to configuration_lfm3.py / modeling_lfm3.py / lfm3_conv.py,
 # but the repo does not ship them. models/wrobel-1.7b-preview links the Preview snapshot files and adds those three
 # files from LFM3-1.7B-Base @ 545fc8f (byte-identical to the copies in SlayerLab/Wrobel-1.7B-SFT).
+# Weights stay in the standard HF cache (snapshot_download); models/ holds only symlinks to the pinned snapshots,
+# plus those three copied files, since transformers 5.22.1 has no native LFM3 and loads it via trust_remote_code.
 set -euo pipefail
 cd "$(dirname "$0")"
 LFM_REV=545fc8f4c7b5fa9f405105274cd29c4f8f44b526
