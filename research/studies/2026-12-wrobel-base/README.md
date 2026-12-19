@@ -60,7 +60,7 @@ None were written before the measurement; every comparison below is exploratory.
 
 ## Board
 
-Tasks of this study carry the label `study:wrobel-base`.
+The study's task is #386.
 
 ## Conclusion
 
