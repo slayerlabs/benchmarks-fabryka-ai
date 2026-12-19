@@ -1,0 +1,155 @@
+{
+ "schema_version": 2,
+ "protocol_id": "bench50-v0.3.1-fullB",
+ "run_id": "niezalezny-SlayerLab_Wrobel-1.7B-Preview-4177e462-20261218T212206Z",
+ "models": [
+  {
+   "model_id": "SlayerLab/Wrobel-1.7B-Preview",
+   "repo": "SlayerLab/Wrobel-1.7B-Preview",
+   "revision": "4177e4621878eb893ff796aa1ed006c2aa1455e4",
+   "weights_sha256": "6bcfb05ce69c4c2bdae8c3f69df502f9f7ab36a7e2e02c576f9004893b7ec43a"
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "T14",
+   "task": "wsc273",
+   "family": "wsc273",
+   "language": "EN",
+   "split": "test"
+  }
+ ],
+ "observations": [
+  {
+   "task_id": "T14",
+   "model_id": "SlayerLab/Wrobel-1.7B-Preview",
+   "protocol_id": "bench50-v0.3.1-fullB",
+   "metric": "acc,none",
+   "unit": "score",
+   "higher_is_better": true,
+   "n_population": 273,
+   "n_selected": 273,
+   "n_scored": 273,
+   "state": "ok",
+   "value": 0.7435897435897436,
+   "ci95": {
+    "lower": 0.6974169741697417,
+    "upper": 0.7867647058823529,
+    "level": 0.95,
+    "method": "paired_bootstrap",
+    "replicates": 10000,
+    "seed": 20261028
+   },
+   "source_id_digest": "18fff568f90bc8e1f2187325a1ab070e30099b9482e9dccc629ad377a8defd08",
+   "results_sha256": "416cf975b5aed12c452fa4d25b5f728727db08dc817ea61692aa58c1fff2c315",
+   "runner_sha256": "6477041274deb31d56e9eb0a073f21766d0b33eb14f1754b4ec522c1dcc4b677",
+   "contamination": "unscanned",
+   "contamination_receipt_sha256": null,
+   "reference": {
+    "chance_value": 0.5,
+    "majority_value": 0.5018315018315018,
+    "majority_prediction_share": 0.5274725274725275,
+    "constant_prediction": false
+   },
+   "dodatkowe": {
+    "space": {
+     "acc": {
+      "value": 0.7435897435897436,
+      "n": 273,
+      "se": 0.022894169179267156,
+      "ci95": [
+       0.6974169741697417,
+       0.7867647058823529
+      ],
+      "se_a": 0.02647585170669979,
+      "k": 135,
+      "df": 134,
+      "metoda_se": "K"
+     },
+     "acc_norm": {
+      "value": 0.7435897435897436,
+      "n": 273,
+      "se": 0.022894169179267156,
+      "ci95": [
+       0.6974169741697417,
+       0.7867647058823529
+      ],
+      "se_a": 0.02647585170669979,
+      "k": 135,
+      "df": 134,
+      "metoda_se": "K"
+     },
+     "bpb_poprawnej": {
+      "value": 2.092489152082603,
+      "n": 273,
+      "se": 0.12920524906932784,
+      "ci95": [
+       1.8506649607354169,
+       2.356092312434822
+      ],
+      "se_a": 0.09211008490724348,
+      "k": 135,
+      "df": 134,
+      "metoda_se": "K"
+     },
+     "bazy": {
+      "chance_value": 0.5,
+      "majority_value": 0.5018315018315018,
+      "majority_prediction_share": 0.5274725274725275,
+      "constant_prediction": false
+     },
+     "udzial_najczestszej_predykcji": 0.5274725274725275,
+     "wobec_b": {
+      "b": 0.5018315018315018,
+      "baza": "stala odpowiedz",
+      "roznica": 0.24175824175824176,
+      "se": 0.022738002176171532,
+      "z": null,
+      "t": 10.632343153330956,
+      "df": 134,
+      "werdykt": "pewne",
+      "metoda": "K"
+     }
+    }
+   },
+   "zrodlo_danych": {
+    "repo": "ErnestSDavis/winograd_wsc",
+    "rewizja": "8052c534a4cecd8328c0bc879f6a5aa07404c4da",
+    "tryb": "hf"
+   }
+  }
+ ],
+ "contrasts": [],
+ "provenance": {
+  "inventory_commit": "3e27f7a089c3738dbaca8ead7bc234436f6c861b",
+  "kind": "measurement",
+  "sources": [
+   {
+    "run_id": "niezalezny-SlayerLab_Wrobel-1.7B-Preview-4177e462-20261218T212206Z",
+    "results_sha256": "416cf975b5aed12c452fa4d25b5f728727db08dc817ea61692aa58c1fff2c315"
+   }
+  ],
+  "qualification_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "contamination_sha256": "7e66366226c2db7d3b6fc436fdb043047ae3429869b98b58b8efca9cb9cd7b6d",
+  "references_sha256": "f62f3dd7fccca16ffd6e79199b4422f4641313f9e76839b814eddde814df8408"
+ },
+ "ewaluator": "niezależny (slayer_eval)",
+ "lm_eval": "0.4.13",
+ "dane": "hf",
+ "probka": "pelna",
+ "eval_gpu": "AMD_Radeon_RX_7900_XTX",
+ "sprzet": "AMD Radeon RX 7900 XTX",
+ "max_length": 262144,
+ "dtype": "float32",
+ "bos": {
+  "bos_token": "<|startoftext|>",
+  "bos_token_id": 124894,
+  "prefix_token_id": 124894,
+  "wiodace_bos": {
+   "loglik": 1,
+   "generacja": 1,
+   "pusty_kontekst": 1
+  },
+  "regula": "jeden BOS"
+ }
+}

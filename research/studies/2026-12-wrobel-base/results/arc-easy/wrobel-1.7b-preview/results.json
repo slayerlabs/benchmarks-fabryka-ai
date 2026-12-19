@@ -1,0 +1,70 @@
+{
+ "schema_version": 2,
+ "protocol_id": "bench50-v0.3.1-fullB",
+ "run_id": "niezalezny-SlayerLab_Wrobel-1.7B-Preview-4177e462-20261218T213457Z",
+ "models": [
+  {
+   "model_id": "SlayerLab/Wrobel-1.7B-Preview",
+   "repo": "SlayerLab/Wrobel-1.7B-Preview",
+   "revision": "4177e4621878eb893ff796aa1ed006c2aa1455e4",
+   "weights_sha256": "6bcfb05ce69c4c2bdae8c3f69df502f9f7ab36a7e2e02c576f9004893b7ec43a"
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "T51",
+   "task": "arc_easy",
+   "family": "arc",
+   "language": "EN",
+   "split": "test"
+  }
+ ],
+ "observations": [
+  {
+   "task_id": "T51",
+   "model_id": "SlayerLab/Wrobel-1.7B-Preview",
+   "protocol_id": "bench50-v0.3.1-fullB",
+   "metric": "acc,none",
+   "unit": "score",
+   "higher_is_better": true,
+   "n_population": 2376,
+   "n_selected": 2376,
+   "n_scored": 2376,
+   "state": "ok",
+   "value": 0.7857744107744108,
+   "ci95": {
+    "lower": 0.7693602693602694,
+    "upper": 0.8021885521885522,
+    "level": 0.95,
+    "method": "paired_bootstrap",
+    "replicates": 10000,
+    "seed": 20261028
+   },
+   "source_id_digest": "aae2bfb396a2eb5940c19dbd573fd59994fc55cdadddc2d81e276b779a937bed",
+   "results_sha256": "04d66e52a924b6cf90e837d18a56caae468953d8b12448b5fbfa85f3da5077dc",
+   "runner_sha256": "6477041274deb31d56e9eb0a073f21766d0b33eb14f1754b4ec522c1dcc4b677",
+   "contamination": "unscanned",
+   "contamination_receipt_sha256": null,
+   "reference": {
+    "chance_value": 0.25016133557800224,
+    "majority_value": 0.26641414141414144,
+    "majority_prediction_share": 0.3042929292929293,
+    "constant_prediction": false
+   }
+  }
+ ],
+ "contrasts": [],
+ "provenance": {
+  "inventory_commit": "3e27f7a089c3738dbaca8ead7bc234436f6c861b",
+  "kind": "measurement",
+  "sources": [
+   {
+    "run_id": "niezalezny-SlayerLab_Wrobel-1.7B-Preview-4177e462-20261218T213457Z",
+    "results_sha256": "04d66e52a924b6cf90e837d18a56caae468953d8b12448b5fbfa85f3da5077dc"
+   }
+  ],
+  "qualification_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "contamination_sha256": "7e66366226c2db7d3b6fc436fdb043047ae3429869b98b58b8efca9cb9cd7b6d",
+  "references_sha256": "bbf9b8f7561f83607737afe91db6cfd9e98b375d557c9a45571e4c012d29e433"
+ }
+}

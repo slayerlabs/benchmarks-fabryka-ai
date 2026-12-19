@@ -13,6 +13,7 @@ frozen.
 | [`2026-10-lm-eval-benchmarks`](2026-10-lm-eval-benchmarks/README.md) | how small base models score on 55 established benchmarks run through lm-eval, measured the same way | finished, frozen |
 | [`2026-10-answer-format`](2026-10-answer-format/README.md) | does a small model fail multiple-choice tests because of the letter format rather than knowledge | finished, frozen |
 | [`2026-11-small-vs-large`](2026-11-small-vs-large/README.md) | can a small model (LFM3-1.7B, Slayer 1B) match Bielik 11B v3.1 on 25 generative and agentic benchmarks | in progress |
+| [`2026-12-wrobel-base`](2026-12-wrobel-base/README.md) | how Wrobel-1.7B-Preview's continued pretraining changes LFM3-1.7B-Base on 9 base-model benchmarks, one BOS for both | done |
 
 ## Starting a study
 
