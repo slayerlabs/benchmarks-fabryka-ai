@@ -15,5 +15,5 @@ uv pip install --python .venv --link-mode hardlink --overrides .overrides.txt --
 uv pip install --python .venv --link-mode hardlink --overrides .overrides.txt transformers==5.22.1 lm_eval==0.4.13 peft==0.21.2
 .venv/bin/python -c "import torch,transformers,lm_eval;print('torch',torch.__version__,'gpu',torch.cuda.get_device_name(0));print('transformers',transformers.__version__,'lm_eval',lm_eval.__version__)"
 stat -c 'libtorch_hip links: %h' .venv/lib/python3.12/site-packages/torch/lib/libtorch_hip.so
-.venv/bin/pip freeze 2>/dev/null > freeze.txt || uv pip freeze --python .venv > freeze.txt
+uv pip freeze --python .venv > freeze.txt
 echo "SETUP OK"

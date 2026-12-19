@@ -27,10 +27,10 @@ the copies in `SlayerLab/Wrobel-1.7B-SFT`).
 - **Shots:** 0-shot; BeleBele-PL (T24) and GSM8K (T33) 5-shot, as `common/zadania.py` defines them.
 - **MMLU-PL:** the Slayer panel's letter variant ([`code/mmlu_pl.py`](code/mmlu_pl.py)): `Eurolingua/mmlux`
   @ `7fb62cf0`, 57 Polish subjects, 14042 items, prompts of the OpenGPT-X lm-eval fork @ `0018eb9b`
-  (`ogx_mmlux_pl`, in `code/tasks/`), 0-shot, answer letter by log-likelihood, float32, one BOS. The panel's cloze
+  (`ogx_mmlux_pl`, downloaded at run time), 0-shot, answer letter by log-likelihood, float32, one BOS. The panel's cloze
   variant is not public and was not run.
 - **Deviations:** AMD RX 7900 XTX with torch 2.14.1+rocm7.2 instead of the lock's CUDA torch 2.8.0; other pins as in
-  the "new" environment ([`code/freeze.txt`](code/freeze.txt)).
+  the "new" environment ([`code/setup_env.sh`](code/setup_env.sh) builds it from `common/requirements.lock.txt`).
 
 ## Checks
 
@@ -56,5 +56,5 @@ EWoK: binomial). The last column is the full run 2026-11, which measured LFM3 wi
 | EWoK | 68.45 ± 0.46 | 65.96 ± 0.46 | 65.96 |
 | MMLU-PL, letter (acc) | 42.00 ± 0.42 | 49.88 ± 0.42 | not run |
 
-Result files: `results/<test>/<label>/` (`results.json`, `results_rozszerzone.json`, `podsumowanie.md`), MMLU-PL in
+Result files: `results/<test>/<label>/results_rozszerzone.json`, MMLU-PL in
 `results/mmlu-pl/<label>/summary.json` (with the Bielik calibration). Per-item samples are not committed.

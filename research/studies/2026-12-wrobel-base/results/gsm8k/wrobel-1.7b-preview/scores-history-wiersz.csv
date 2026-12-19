@@ -1,2 +1,0 @@
-model,step,tokens,checkpoint_sha256,arc_easy,blimp,wikitext2_token_ppl,wikitext2_byte_ppl,eff,multiblimp_pl,arc_easy_pl,eval_gpu
-wrobel-1.7b-preview,,,6bcfb05ce69c4c2bdae8c3f69df502f9f7ab36a7e2e02c576f9004893b7ec43a,,,,,,,,AMD_Radeon_RX_7900_XTX
