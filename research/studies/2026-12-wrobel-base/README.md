@@ -1,11 +1,20 @@
-# Wrobel-1.7B-Preview against LFM3-1.7B-Base, one BOS
+# Study 2026-12: what did Wrobel's continued pretraining change?
 
-**Question.** How does the continued pretraining of Wrobel-1.7B-Preview (1B tokens, half Polish) change its parent
-LFM3-1.7B-Base, when both are measured by one protocol?
+**State: done** (measured 2026-12-18 and 2026-12-19). Exploratory: no hypotheses were written before the measurement.
 
-**State:** done, 2026-12-19. No hypotheses were written before the measurement, so this is a measurement only.
+## Question
+
+How does the continued pretraining of Wrobel-1.7B-Preview (1B tokens, half Polish) change its parent
+LFM3-1.7B-Base on base-model benchmarks, with both models measured by one protocol? The answer decides whether Polish
+post-training starts from Wrobel or from LFM3-1.7B-Base, and which skills the next continued pretraining has to
+protect.
 
 ## Models
+
+Both run as in the full run 2026-11 of the [lm-eval study](../2026-10-lm-eval-benchmarks/README.md): float32,
+batch 1, full test sets, no chat template, with one leading BOS on every request (`HFLMJedenBOS`, commit `803d819`).
+Float32 follows the [evaluation methodology](../../../benchmarks/docs/methodology.md) rule to run in the precision of
+the table compared with.
 
 | label | weights | `model.safetensors` SHA-256 |
 |---|---|---|
@@ -16,45 +25,51 @@ The Preview repo has an `auto_map` to `configuration_lfm3.py`, `modeling_lfm3.py
 them; [`code/prepare_models.sh`](code/prepare_models.sh) adds them from LFM3-1.7B-Base @ `545fc8f` (byte-identical to
 the copies in `SlayerLab/Wrobel-1.7B-SFT`).
 
-## Protocol
+## Benchmarks
 
-- **Code:** the central run's [`common/ewaluuj.py`](../../common/ewaluuj.py) (lm-eval 0.4.13, transformers 5.22.1,
-  the "new" environment of `tools/przebieg_centralny.sh`), with the arguments of the full run 2026-11: full test set,
-  float32, batch 1, no chat template. EWoK: its own `ewok.py`. Command per test:
-  [`code/run_task.sh`](code/run_task.sh).
-- **BOS:** one leading BOS on every request for both models (`HFLMJedenBOS`, the rule of commit `803d819`). EWoK
-  follows its card's rule (no BOS for the LFM3 tokenizer), as in the full run.
-- **Shots:** 0-shot; BeleBele-PL (T24) and GSM8K (T33) 5-shot, as `common/zadania.py` defines them.
-- **MMLU-PL:** the Slayer panel's letter variant ([`code/mmlu_pl.py`](code/mmlu_pl.py)): `Eurolingua/mmlux`
-  @ `7fb62cf0`, 57 Polish subjects, 14042 items, prompts of the OpenGPT-X lm-eval fork @ `0018eb9b`
-  (`ogx_mmlux_pl`, downloaded at run time), 0-shot, answer letter by log-likelihood, float32, one BOS. The panel's cloze
-  variant is not public and was not run.
-- **Deviations:** AMD RX 7900 XTX with torch 2.14.1+rocm7.2 instead of the lock's CUDA torch 2.8.0; other pins as in
-  the "new" environment ([`code/setup_env.sh`](code/setup_env.sh) builds it from `common/requirements.lock.txt`).
+All run with the central run's [`common/ewaluuj.py`](../../common/ewaluuj.py) (the "new" environment of
+`tools/przebieg_centralny.sh`: lm-eval 0.4.13, transformers 5.22.1), one command per test in
+[`code/run_task.sh`](code/run_task.sh). Shots as [`common/zadania.py`](../../common/zadania.py) defines them.
 
-## Checks
+| # | benchmark | directory | shots | state |
+|---|---|---|---|---|
+| 1 | ARC-Easy (T51) | [`arc-easy`](../2026-10-lm-eval-benchmarks/benchmarks/arc-easy/) | 0 | done |
+| 2 | WinoGrande (T07) | [`winogrande`](../2026-10-lm-eval-benchmarks/benchmarks/winogrande/) | 0 | done |
+| 3 | WSC273 (T14) | [`wsc273`](../2026-10-lm-eval-benchmarks/benchmarks/wsc273/) | 0 | done |
+| 4 | LAMBADA (T17) | [`lambada`](../2026-10-lm-eval-benchmarks/benchmarks/lambada/) | 0 | done |
+| 5 | MultiBLiMP-PL (T04) | [`multiblimp-pl`](../2026-10-lm-eval-benchmarks/benchmarks/multiblimp-pl/) | 0 | done |
+| 6 | BeleBele-PL (T24) | [`belebele-pl`](../2026-10-lm-eval-benchmarks/benchmarks/belebele-pl/) | 5 | done |
+| 7 | GSM8K (T33) | [`gsm8k`](../2026-10-lm-eval-benchmarks/benchmarks/gsm8k/) | 5 | done |
+| 8 | EWoK (T53) | [`ewok`](../2026-10-lm-eval-benchmarks/benchmarks/ewok/), its own `ewok.py`; BOS as its card's rule (none for LFM3), as in the full run | 0 | done |
+| 9 | MMLU-PL, letter | [`code/mmlu_pl.py`](code/mmlu_pl.py): the Slayer panel's definition (`SlayerLab/Slayer1B-1.09`, `EVALUATION.json`), `Eurolingua/mmlux` @ `7fb62cf0`, OpenGPT-X `ogx_mmlux_pl` prompts @ `0018eb9b` downloaded at run time | 0 | done; the panel's cloze variant is not public and was not run |
 
-- Wrobel-1.7B-Preview card (same harness, one BOS): ARC-Easy 78.6 and MultiBLiMP-PL 94.41 reproduced; LFM3-1.7B-Base
-  column of the card: ARC-Easy 77.86 and MultiBLiMP-PL 89.15 reproduced.
-- EWoK on LFM3-1.7B-Base: 65.96, equal to the full run.
-- MMLU-PL on `speakleash/Bielik-1.5B-v3` @ `4b250496`: 45.50, the panel reports 45.5.
+The results stay in this study: the lm-eval study's benchmark directories are frozen, MMLU-PL has no benchmark
+directory, and the CodeSOTA runner cannot load LFM3 (#363).
 
-## Results
+**Deviations:** AMD RX 7900 XTX with torch 2.14.1+rocm7.2 instead of the lock's CUDA torch 2.8.0; other pins as in the
+"new" environment ([`code/setup_env.sh`](code/setup_env.sh) builds it from `common/requirements.lock.txt`).
 
-Accuracy in %, ± one standard error (the 95% bootstrap interval's half-width / 1.96, as in the full run; MMLU-PL and
-EWoK: binomial). The last column is the full run 2026-11, which measured LFM3 without BOS.
+**Checks before reading the results:** the Wrobel-1.7B-Preview card's ARC-Easy and MultiBLiMP-PL values for both
+models (same harness, one BOS), the full run's EWoK for LFM3-1.7B-Base, and the Slayer panel's MMLU-PL for
+`speakleash/Bielik-1.5B-v3` @ `4b250496` are all reproduced at the precision they are reported with
+([`results/RESULTS.md`](results/RESULTS.md)).
 
-| test | Wrobel-1.7B-Preview | LFM3-1.7B-Base | LFM3-1.7B-Base, full run (no BOS) |
-|---|---:|---:|---:|
-| ARC-Easy (acc) | 78.58 ± 0.84 | 77.86 ± 0.84 | 71.72 |
-| WinoGrande (acc) | 61.17 ± 1.27 | 61.48 ± 1.30 | 58.56 |
-| WSC273 (acc) | 74.36 ± 2.28 | 72.16 ± 2.38 | 71.43 |
-| LAMBADA (acc) | 48.90 ± 0.69 | 51.56 ± 0.69 | 50.69 |
-| MultiBLiMP-PL (accuracy) | 94.41 ± 0.40 | 89.15 ± 0.55 | 89.15 |
-| BeleBele-PL, 5-shot (acc) | 61.34 ± 1.67 | 69.50 ± 1.58 | not run |
-| GSM8K, 5-shot (exact match, strict) | 57.09 ± 1.39 | 64.90 ± 1.30 | not run |
-| EWoK | 68.45 ± 0.46 | 65.96 ± 0.46 | 65.96 |
-| MMLU-PL, letter (acc) | 42.00 ± 0.42 | 49.88 ± 0.42 | not run |
+## Hypotheses and thresholds
 
-Result files: `results/<test>/<label>/results_rozszerzone.json`, MMLU-PL in
-`results/mmlu-pl/<label>/summary.json` (with the Bielik calibration). Per-item samples are not committed.
+None were written before the measurement; every comparison below is exploratory.
+
+## Board
+
+Tasks of this study carry the label `study:wrobel-base`.
+
+## Conclusion
+
+Results: [`results/RESULTS.md`](results/RESULTS.md), generated by [`code/table.py`](code/table.py) from
+`results/<test>/<label>/results_rozszerzone.json` and `results/mmlu-pl/<label>/summary.json`. Per-item samples are not
+committed.
+
+Exploratory reading. A difference counts as real when a paired test over the same items (McNemar) gives |z| of at
+least 3; for EWoK, whose items are scored in pairs of contexts, when it is at least three standard errors of the
+difference. Continued pretraining raised Polish grammar (MultiBLiMP-PL) and EWoK, and lowered MMLU-PL, BeleBele-PL,
+GSM8K and LAMBADA; ARC-Easy, WinoGrande and WSC273 are within noise. The full run measured LFM3-1.7B-Base without BOS,
+which lowers its ARC-Easy, so a comparison of Wrobel's card with the full run overstates Wrobel's gain there.
