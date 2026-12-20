@@ -76,6 +76,7 @@ MODELS: Final[dict[str, Model]] = {
         Model("bielik-11b-v3.1-vllm-no-provider", "Bielik 11B v3.1 Instruct", "instruct", "Bielik"),
         Model("bielik-11b-v3.1-vllm-t0.3", "Bielik 11B v3.1 Instruct", "instruct", "Bielik"),
         Model("lfm3-1.7b-ifeval", "LFM3-1.7B", "instruct", "Liquid"),
+        Model("wrobel-1.7b-sft", "Wrobel-1.7B-SFT", "instruct", "Slayer"),
         Model("slayer1b-1.08-modal", "Slayer 1B 1.08", "base", "Slayer"),
     )
 }
@@ -215,6 +216,7 @@ IFEVAL_ROWS: Final = (
         "own vLLM, chat template, own sampling (temperature 0.3)",
     ),
     ("lfm3-1.7b", "lfm3-1.7b-ifeval", "own vLLM, card settings, reasoning on"),
+    ("wrobel-1.7b-sft", "wrobel-1.7b-sft", "own vLLM, greedy + repetition_penalty 1.05, non-thinking template"),
 )
 # The source README's reading of Slayer's score (research/benchmarks/ifeval/README.md, Deviations).
 SLAYER_IFEVAL_NOTE: Final = (
@@ -263,12 +265,13 @@ def ifeval(repo: Path = REPO) -> list[Result]:
 
 API_DIR = "research/benchmarks"
 MINUS: Final = "\u2212"
-# The three models of the generative table: the column key, its header, and its family.
-API_COLUMNS: Final = ("slayer", "bielik", "lfm3")
+# The models of the generative table: the column key, its header, and its family.
+API_COLUMNS: Final = ("slayer", "bielik", "lfm3", "wrobel")
 API_HEADER: Final[dict[str, tuple[str, str]]] = {
     "slayer": ("Slayer 1B", "1.09 / 1.08"),
     "bielik": ("Bielik 11B", "v3.1 Instruct"),
     "lfm3": ("LFM3", "1.7B Instruct"),
+    "wrobel": ("Wrobel", "1.7B SFT"),
 }
 
 
@@ -332,6 +335,7 @@ CARD_SAMPLING_NOTE: Final = (
 )
 API: Final = "Fabryka API, chat template"
 LM_EVAL: Final = "local lm-eval, CoT, greedy, 8192 tokens"
+LM_EVAL_VLLM: Final = "local lm-eval via vLLM, CoT, greedy, 8192 tokens, repetition_penalty 1.05"
 SLAYER_RAW: Final = "raw prompt, no chat template"
 STEP_60K: Final = f"step 60 000, {SLAYER_RAW}"
 API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
@@ -341,8 +345,18 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         "Instruction following",
         "ifeval",
         "percent",
-        {"slayer": "slayer1b-1.08", "bielik": "bielik-11b-v3.1", "lfm3": "lfm3-1.7b-ifeval"},
-        {"slayer": "1.08, local GPU, raw prompt, greedy", "bielik": API, "lfm3": LFM3_CARD},
+        {
+            "slayer": "slayer1b-1.08",
+            "bielik": "bielik-11b-v3.1",
+            "lfm3": "lfm3-1.7b-ifeval",
+            "wrobel": "wrobel-1.7b-sft",
+        },
+        {
+            "slayer": "1.08, local GPU, raw prompt, greedy",
+            "bielik": API,
+            "lfm3": LFM3_CARD,
+            "wrobel": "own vLLM, greedy + repetition_penalty 1.05, non-thinking template",
+        },
         96.66,
         files={"lfm3": "lfm3-1.7b"},
         note="the values are prompt-level strict accuracy. The card does not name its metric and probably does not "
@@ -357,8 +371,18 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         "Instruction following",
         "ifbench",
         "percent",
-        {"slayer": "slayer1b-60000", "bielik": "bielik-11b-v3.1-vllm-t0.3", "lfm3": "lfm3-1.7b"},
-        {"slayer": STEP_60K, "bielik": OWN_SAMPLING, "lfm3": LFM3_CARD},
+        {
+            "slayer": "slayer1b-60000",
+            "bielik": "bielik-11b-v3.1-vllm-t0.3",
+            "lfm3": "lfm3-1.7b",
+            "wrobel": "wrobel-1.7b-sft",
+        },
+        {
+            "slayer": STEP_60K,
+            "bielik": OWN_SAMPLING,
+            "lfm3": LFM3_CARD,
+            "wrobel": "own vLLM, greedy + repetition_penalty 1.05, non-thinking template",
+        },
         73.03,
         note="the values are prompt-level strict accuracy, so LFM3's 72.3 is not a reproduction check of the card's "
         "73.03: the card reports prompt-level loose, on which LFM3 scores 76.00 against the card's 73.03. "
@@ -370,8 +394,18 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         "Instruction following",
         "ifstruct",
         "percent",
-        {"slayer": "slayer1b-60000", "bielik": "bielik-11b-v3.1-vllm-t0.3", "lfm3": "lfm3-1.7b"},
-        {"slayer": STEP_60K, "bielik": OWN_SAMPLING, "lfm3": LFM3_CARD},
+        {
+            "slayer": "slayer1b-60000",
+            "bielik": "bielik-11b-v3.1-vllm-t0.3",
+            "lfm3": "lfm3-1.7b",
+            "wrobel": "wrobel-1.7b-sft",
+        },
+        {
+            "slayer": STEP_60K,
+            "bielik": OWN_SAMPLING,
+            "lfm3": LFM3_CARD,
+            "wrobel": "own vLLM, greedy + repetition_penalty 1.05, non-thinking template",
+        },
         93.72,
         note=CARD_SAMPLING_NOTE.format(value="30.95"),
     ),
@@ -381,8 +415,18 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         "Instruction following",
         "multi-if",
         "percent",
-        {"slayer": "slayer1b-60000", "bielik": "bielik-11b-v3.1-vllm-t0.3", "lfm3": "lfm3-1.7b"},
-        {"slayer": STEP_60K, "bielik": OWN_SAMPLING, "lfm3": LFM3_CARD},
+        {
+            "slayer": "slayer1b-60000",
+            "bielik": "bielik-11b-v3.1-vllm-t0.3",
+            "lfm3": "lfm3-1.7b",
+            "wrobel": "wrobel-1.7b-sft",
+        },
+        {
+            "slayer": STEP_60K,
+            "bielik": OWN_SAMPLING,
+            "lfm3": LFM3_CARD,
+            "wrobel": "own vLLM, greedy + repetition_penalty 1.05, non-thinking template",
+        },
         89.10,
         not_run={"slayer": "run stopped for compute budget"},
         note="n counts turns: 13447 turns of 4501 conversations; the standard error is a cluster bootstrap over "
@@ -394,8 +438,8 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         "Knowledge",
         "gpqa-diamond",
         "percent",
-        {"slayer": LATEST_SLAYER, "bielik": "bielik-11b-v3.1", "lfm3": "lfm3-1.7b"},
-        {"slayer": "not run", "bielik": LM_EVAL, "lfm3": LM_EVAL},
+        {"slayer": LATEST_SLAYER, "bielik": "bielik-11b-v3.1", "lfm3": "lfm3-1.7b", "wrobel": "wrobel-1.7b-sft"},
+        {"slayer": "not run", "bielik": LM_EVAL, "lfm3": LM_EVAL, "wrobel": LM_EVAL_VLLM},
         63.37,
         caveat="an exploratory local run, which the benchmark's README marks as a draft: its main row (Fabryka API, "
         "the card's settings) is not computed, and these values do not close its issue (#302)",
@@ -403,7 +447,9 @@ API_BENCHMARKS: Final[tuple[ApiBenchmark, ...]] = (
         note="the exploratory run caps answers at 8192 tokens, and 74 of LFM3's 198 answers are cut there (13 of "
         "them still score correct). With a larger cap LFM3 reaches 58.59 at 16384 and 62.63 to 64.65 at 32768 (two "
         "compositions), within noise of the card's 63.37. Bielik is not limited by the cap (36.36 at 2048). Both "
-        "models ran locally with lm-eval, on different GPUs",
+        "models ran locally with lm-eval, on different GPUs. Wrobel-1.7B-SFT ran through a vLLM server in float16 "
+        "with the card's recommended inference parameters (greedy + repetition_penalty 1.05, non-thinking template): "
+        "22 of its 198 answers are cut at 8192 and it scores 29.8 against the card's 30.30",
     ),
     ApiBenchmark(
         "aa-omniscience",
@@ -1122,8 +1168,9 @@ def readme(rows: Sequence[Result], chance: Mapping[str, float | None]) -> str:
         "",
         "<picture>",
         '  <source media="(prefers-color-scheme: dark)" srcset="charts/api-benchmarks-table-dark.svg">',
-        '  <img src="charts/api-benchmarks-table.svg" alt="Results table: Slayer 1B, Bielik 11B v3.1 and LFM3-1.7B '
-        f"on {n_api} generative and agentic benchmarks, with the values of the LFM3-1.7B card; the same values are in "
+        '  <img src="charts/api-benchmarks-table.svg" alt="Results table: Slayer 1B, Bielik 11B v3.1, LFM3-1.7B '
+        f"and Wrobel 1.7B on {n_api} generative and agentic benchmarks, with the values of the LFM3-1.7B card; the "
+        "same values are in "
         'the Generative values table below" width="100%">',
         "</picture>",
         "",
@@ -1145,6 +1192,9 @@ def readme(rows: Sequence[Result], chance: Mapping[str, float | None]) -> str:
         "IFBench, IFStruct and Multi-IF, where it uses its own (temperature 0.3, generation_config.json). "
         "**LFM3-1.7B** is the instruction-tuned model, with reasoning on; **LFM3 card** is the value Liquid AI "
         "reports for it, not measured by us.",
+        "- **Wrobel 1.7B** is the SFT model of the December 2026 post-training arena study; only IFEval is measured "
+        "in this repo so far, in its own configuration from the model card (own vLLM, greedy + repetition_penalty "
+        '1.05, non-thinking template; the benchmark\'s README). The other rows are "not run" for it.',
         *(f"- **{b.name}:** {b.note}." for b in API_BENCHMARKS if b.note),
         "",
         "## Log-likelihood benchmarks",
