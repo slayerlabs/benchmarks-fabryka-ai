@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codesota-eval"
+version = "0.1.0"
+description = "Standardized 15-task CodeSOTA benchmark suite (+ optional Arena IFEval) for Fabryka AI / SlayerLab Post-Training Arena"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "torch>=2.2.0",
+    "transformers>=4.48.0",
+    "datasets>=2.19.0",
+    "lm-eval>=0.4.8",
+    "accelerate>=0.30.0",
+]
+
+[project.scripts]
+codesota-eval = "codesota_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["codesota_eval*"]
