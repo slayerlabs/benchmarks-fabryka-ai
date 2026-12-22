@@ -19,9 +19,9 @@ Rules for coding agents and the people who supervise them. Work in `benchmarks/`
 
 ## Rules
 
-- Model configuration (precision, decoding, repeats, output limit, standard errors, `null` and "not run") follows
-  [`benchmarks/docs/methodology.md`](benchmarks/docs/methodology.md) for every new measurement, in `research/`
-  too. A benchmark's README names every deviation with its reason.
+- [`benchmarks/docs/methodology.md`](benchmarks/docs/methodology.md) says how to configure and run a model for every
+  new measurement, in `research/` too: read it before any evaluation. A benchmark's README names every deviation
+  with its reason.
 - Everything is written in English: documents, code, comments, issues, PRs and commit messages.
 - What is never committed (weights, datasets, files over 10 MB, keys) and when `.jsonl.gz` is allowed:
   [`CONTRIBUTING.md`, "Files in the repository"](CONTRIBUTING.md#files-in-the-repository).

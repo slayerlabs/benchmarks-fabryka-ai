@@ -121,6 +121,11 @@ judge model, or a harness that sends its own temperature) uses the protocol's se
 - Zero-shot with the benchmark's instruction, unless the benchmark's official protocol uses few-shot examples.
 - The model's official chat template, from the pinned revision. Base models without a template get the benchmark's
   raw-text prompt and are labelled so.
+- **One leading BOS (our decision).** A request without a chat template starts with exactly one BOS token of the
+  model's tokenizer, if it defines one. The tokenizer does not always add it: LFM3's adds none (only its chat template
+  does), and without it LFM3-1.7B-Base scores ARC-Easy 71.72 instead of 77.86. Before the first scored run, print the
+  token IDs of one request and check. The reference models of the November 2026 full run got no BOS; their rows are
+  not compared with one-BOS rows.
 - The model's default system prompt, or none when it has no default (Epoch uses an empty one, gpt-oss its default).
 
 ## 7. Uncertainty
